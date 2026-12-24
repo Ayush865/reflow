@@ -19,6 +19,9 @@ except ReflowError as exc:
     sys.exit(f"Problem: {exc.message}")
 spark = create_session(services.settings)
 catalog = Catalogs(spark, services.settings).branch(services.settings.production_branch)
-rows = spark.table(f"{catalog}.{model.table_identifier}").where(where)
+name = f"{catalog}.{model.table_identifier}"
+if not spark.catalog.tableExists(name):
+    sys.exit(f"Problem: {model.model_id} has no data yet. 'make seed' fills the practice tables.")
+rows = spark.table(name).where(where)
 rows.orderBy(model.partition_column or model.primary_key[0], *model.primary_key).show(40, False)
 print(f"{rows.count()} rows in {model.model_id}, at most 40 shown")

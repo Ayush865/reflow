@@ -88,6 +88,8 @@ Edit the CSV file and run it again to correct the source; it prints which days c
 
 New days after the end of the data are late-arriving data. Give the range from the first day after the old end, including days without rows; otherwise certification fails, because rolling windows have output on those days too.
 
+To change how a table is calculated, keep the old function and add a new one as the next number in `logic_versions`, then submit a transformation logic change. If you edit the old function, published tables no longer match it and certification blocks later runs.
+
 [`site/start-here.html`](site/start-here.html) is a guide for beginners built on this example.
 
 ## Documentation
