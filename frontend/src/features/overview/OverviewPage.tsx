@@ -4,7 +4,9 @@ import type { Model, RunSummary } from "../../api/types";
 import { ErrorNote, Empty, Hash, Loaded, Page, Panel, StateTag, Table, Verdict } from "../../components/ui";
 import { useJob } from "../../components/useJob";
 import { bytes, count, grainNoun, seconds, time } from "../../lib/format";
+import { RECORDED } from "../../lib/recorded";
 import { usePoll } from "../../lib/usePoll";
+import Recordings from "./Recordings";
 import Scenarios from "./Scenarios";
 
 const ATTENTION = ["READY_TO_PUBLISH", "FAILED", "STALE", "RUNNING", "VALIDATING", "QUEUED"];
@@ -116,9 +118,11 @@ export default function OverviewPage() {
     <Page
       title="Overview"
       actions={
-        <Link className="btn btn-primary" to="/changes/new">
-          New change
-        </Link>
+        !RECORDED && (
+          <Link className="btn btn-primary" to="/changes/new">
+            New change
+          </Link>
+        )
       }
     >
       {worker && !worker.ok && (
@@ -132,7 +136,7 @@ export default function OverviewPage() {
         ) : (
           <Panel title="No data yet">The registered tables are empty.</Panel>
         ))}
-      {!empty && <Scenarios demo={demo} />}
+      {RECORDED ? <Recordings /> : !empty && <Scenarios demo={demo} />}
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Panel title="Runs needing attention">

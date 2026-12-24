@@ -4,6 +4,8 @@ Reflow finds out which partitions of a lakehouse a change made wrong, rebuilds o
 
 A customer was recorded in the wrong region. Which of your revenue partitions are wrong? Usually nobody knows, so either someone guesses a date range or everything is rebuilt. Reflow answers from an index of the actual data: this customer ordered on three days, so three daily partitions, 49 rolling 30-day partitions and one month are affected. It rebuilds those 53 on an isolated catalog branch, compares every partition of every affected table with an independent full recomputation, and publishes all tables in one step when you say so.
 
+**[See how it works](https://reflow-swart.vercel.app/how-it-works.html)**, an interactive explanation, or [browse recorded runs](https://reflow-swart.vercel.app) without installing anything.
+
 It is not an orchestrator. It has no schedules and does not run your regular loads.
 
 ## Try it
@@ -71,6 +73,8 @@ You need [uv](https://docs.astral.sh/uv/). The frontend tools run in a Node 24 c
 | `make e2e` | All scenarios over the HTTP API, including a killed worker, in a throwaway stack |
 
 Transform code is part of the images, so run `make up` again after changing it.
+
+The online version replays saved answers of the real API, because Vercel cannot run Spark. To renew it, run the demos on a fresh stack, then `python3 scripts/record.py > frontend/recording/recording.json` and `vercel deploy --prod`.
 
 ## Documentation
 

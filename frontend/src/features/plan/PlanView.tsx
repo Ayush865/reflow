@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import type { Lineage, Plan, PlanDocument, PlanModel } from "../../api/types";
 import Dag from "../../components/Dag";
 import { ConfidenceTag, Empty, Facts, Hash, Notice, Panel, Table, Verdict } from "../../components/ui";
+import { RECORDED } from "../../lib/recorded";
 import { bytes, count, grainNoun, ranges, seconds, sentence } from "../../lib/format";
 import Explain from "./Explain";
 import PartitionStrip, { Legend } from "./PartitionStrip";
@@ -177,7 +178,7 @@ export default function PlanView({
 
   return (
     <div className="space-y-4">
-      {plan.stale && (
+      {plan.stale && !RECORDED && (
         <Notice tone="warn" title="Stale plan">
           {plan.stale_reasons.join(" ")} It cannot be run.{" "}
           <Link to="/changes/new" state={{ change: document.change }}>

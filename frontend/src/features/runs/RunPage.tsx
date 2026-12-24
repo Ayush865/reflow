@@ -3,6 +3,7 @@ import { api } from "../../api/endpoints";
 import type { Run } from "../../api/types";
 import { Facts, Hash, Loaded, Notice, Page, Panel, StateTag } from "../../components/ui";
 import { count, sentence, time } from "../../lib/format";
+import { RECORDED } from "../../lib/recorded";
 import { usePoll } from "../../lib/usePoll";
 import { Logs, Tasks, Timeline } from "./Activity";
 import Checks from "./Checks";
@@ -26,7 +27,7 @@ function Detail({ run, reload }: { run: Run; reload: () => void }) {
           Certification is expected to fail and block publication.
         </Notice>
       )}
-      {(run.state === "STALE" || run.production_moved) && (
+      {(run.state === "STALE" || (run.production_moved && !RECORDED)) && (
         <Notice tone="warn" title="Stale: production has moved">
           This run was built on <Hash value={run.base_hash} />; production is now <Hash value={run.production_hash} />.
           It cannot be published. Re-plan against current production.
@@ -45,7 +46,7 @@ function Detail({ run, reload }: { run: Run; reload: () => void }) {
           The run stops at the next task boundary.
         </Notice>
       )}
-      <RunActions run={run} onChange={reload} />
+      {!RECORDED && <RunActions run={run} onChange={reload} />}
 
       <Panel title="Run" note={<StateTag state={run.state} />}>
         {run.change && <p className="mb-2">{run.change.reason}</p>}

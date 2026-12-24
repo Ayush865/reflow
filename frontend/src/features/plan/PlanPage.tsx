@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router";
 import { api } from "../../api/endpoints";
 import { Loaded, Page, Panel, StateTag } from "../../components/ui";
 import { time } from "../../lib/format";
+import { RECORDED } from "../../lib/recorded";
 import { usePoll } from "../../lib/usePoll";
 import Approve from "./Approve";
 import PlanView from "./PlanView";
@@ -28,7 +29,7 @@ export default function PlanPage() {
           <>
             <p className="text-dim text-xs">Created {time(data.created_at)}</p>
             <PlanView key={data.plan_id} plan={data} lineage={lineage.data} />
-            <Approve plan={data} demo={system.data?.demo_mode ?? false} />
+            {!RECORDED && <Approve plan={data} demo={system.data?.demo_mode ?? false} />}
             {data.runs.length > 0 && (
               <Panel title="Runs of this plan">
                 <ul className="space-y-1">

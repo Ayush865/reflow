@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How Reflow works</title>
+<meta name="claude:search" content="An interactive explainer of Reflow, an engine that finds which partitions of a data lakehouse a change made wrong, rebuilds only those and proves the result. A 3D model of four tables lights up the affected days; diagrams show impact rules, the key index, branches, certification, recovery, architecture, trade-offs and measured results. Styled like a metro map. Also known as a blast radius or backfill planner guide.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111318,#f1f3f6);--dim:light-dark(#555c68,#a5adba);
+ --line:light-dark(#d9dde3,#2c333d);--soft:light-dark(#f1f3f5,#181d25);
+ --red:light-dark(#d9211a,#ff5a50);--blue:light-dark(#0a5cff,#6b9dff);--amber:light-dark(#ffb400,#ffc238);--green:light-dark(#00844a,#35c783);
+ --tile:light-dark(#dfe3e8,#2d3540);--onred:light-dark(#fff,#160403)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;font-weight:800;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.2vw,52px)}h2{font-size:clamp(28px,3.8vw,40px)}h3{font-size:20px;line-height:1.25}
+p{margin:0;max-width:68ch}a{color:var(--blue)}
+code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+nav{border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+nav .scroll{display:flex;gap:22px;padding-block:4px}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;line-height:44px}nav a:hover{color:var(--blue)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+
+/* controls */
+button,.btn{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:44px;padding:9px 16px;border-radius:22px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0;cursor:pointer}
+label{font-weight:600}
+
+/* hero */
+.hero{padding-block:clamp(22px,3vw,40px) clamp(28px,4vw,52px)}
+.hero header{display:grid;gap:12px;margin-bottom:18px}
+.hero header p{font-size:19px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(max-width:560px){h1{font-size:30px}.hero header p{font-size:17px}#picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#picks button{font-size:14px;padding:6px 8px}}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:32px;align-items:center}}
+#scene{display:block;width:100%;height:clamp(430px,50vw,620px);touch-action:pan-y;cursor:grab}
+#scene:active{cursor:grabbing}
+.big{font-size:clamp(56px,8vw,92px);font-weight:800;line-height:.9;letter-spacing:-.04em;color:var(--red);font-variant-numeric:tabular-nums}
+.big.wide{color:light-dark(#8a5d00,#ffc238)}
+.tbl{display:grid;gap:10px;margin:16px 0}
+.tbl div.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px}
+.bar{grid-column:1/-1;height:10px;background:var(--tile);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:5px;transition:width .5s}
+.bar i.b{background:var(--blue)}.bar i.a{background:var(--amber)}
+.hint{color:var(--dim);font-size:15px}
+
+/* sections are stops on one line */
+section{--l:var(--ink);position:relative;padding-block:clamp(36px,5vw,68px)}
+section>.wrap{position:relative;display:grid;gap:22px}
+@media(min-width:760px){section>.wrap{padding-left:calc(max(16px,4vw) + 52px)}
+ section>.wrap::before{content:"";position:absolute;left:calc(max(16px,4vw) + 8px);top:calc(-1*clamp(36px,5vw,68px));bottom:calc(-1*clamp(36px,5vw,68px));width:12px;background:var(--l)}
+ section h2{position:relative}
+ section h2::before{content:"";position:absolute;left:-52px;top:.02em;width:28px;height:28px;box-sizing:border-box;border:7px solid var(--ink);background:var(--bg);border-radius:50%}}
+.lead{font-size:19px}
+.field{background:var(--red);color:var(--onred);--ink:var(--onred)}
+.field h2::before{border-color:var(--onred);background:var(--red)}
+.two{display:grid;gap:24px}@media(min-width:820px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.three{display:grid;gap:22px}@media(min-width:820px){.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.three p,.two p{margin-top:6px}
+
+/* journey */
+.stops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
+.stops::before{content:"";position:absolute;left:8.3%;right:8.3%;top:19px;height:10px;background:var(--tile)}
+.stops::after{content:"";position:absolute;left:8.3%;top:19px;height:10px;width:calc(83.4%*var(--p,0));background:var(--red);transition:width .5s}
+.stops button{border:0;background:none;padding:0;border-radius:8px;display:grid;justify-items:center;gap:6px;font-size:clamp(13px,1.6vw,17px);position:relative;z-index:1;color:var(--dim)}
+.stops button::before{content:"";width:28px;height:28px;margin-top:10px;border-radius:50%;border:7px solid var(--tile);background:var(--bg);transition:border-color .3s,transform .3s}
+.stops button.done::before{border-color:var(--red)}
+.stops button[aria-pressed=true]{color:var(--ink);background:none}.stops button[aria-pressed=true]::before{border-color:var(--red);background:var(--red);transform:scale(1.25)}
+.panel{background:var(--soft);padding:clamp(16px,2.4vw,28px);border-radius:14px}
+pre{margin:0;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+dl{margin:0;display:grid;gap:12px}dt{font-weight:800}dd{margin:0;max-width:66ch}
+
+/* strips of days */
+.strip{display:grid;grid-template-columns:repeat(91,minmax(0,1fr));gap:1px;height:34px}
+.strip i{background:var(--tile);border-radius:1px;transition:background .25s}
+.strip i.r{background:var(--red)}.strip i.b{background:var(--blue)}.strip i.a{background:var(--amber)}.strip i.g{background:var(--green)}
+.months{display:grid;grid-template-columns:30fr 31fr 30fr;font-size:13px;color:var(--dim)}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+
+/* figures */
+figure{margin:0}figcaption{color:var(--dim);font-size:15px;margin-top:10px;max-width:70ch}
+svg{display:block;width:100%;height:auto;font-family:Figtree,system-ui,sans-serif}
+svg text{fill:var(--ink)}
+.mv{transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .4s}
+.edge{fill:none;stroke:var(--line);stroke-width:4}
+.edge.on{stroke:var(--red);stroke-width:5;stroke-dasharray:12 9;animation:run 1s linear infinite}
+@keyframes run{to{stroke-dashoffset:-21}}
+.node rect{fill:var(--bg);stroke:var(--line);stroke-width:3}.node.on rect{stroke:var(--red)}
+ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
+
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:start;font-weight:800;border-bottom:3px solid var(--ink);padding:8px 14px 8px 0}
+td{vertical-align:top;border-bottom:1px solid var(--line);padding:12px 14px 12px 0}
+td:first-child{font-weight:600}
+.cmp{display:grid;gap:8px}.cmp>div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.cmp b{display:block;padding:7px 10px;border-radius:0 6px 6px 0;background:var(--tile);white-space:nowrap;min-width:max-content;font-variant-numeric:tabular-nums}
+.cmp b.s{background:var(--red);color:var(--onred)}.cmp b.c{background:var(--amber);color:#111318}
+details{border-top:1px solid var(--line);padding-block:4px}details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;padding-block:10px}details p{padding-bottom:12px}
+.ok{color:var(--green);font-weight:800}.no{color:var(--red);font-weight:800}
+footer{padding-block:36px;border-top:12px solid var(--red)}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--dim);font-weight:400}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div class="hero wrap">
+  <header>
+    <h1>One customer was in the wrong region. Which reports are now wrong?</h1>
+    <p>Reflow finds the exact days a change broke, rebuilds only those, and proves the result before anyone sees it. This model runs its real rules: pick a change and watch it spread.</p>
+  </header>
+  <div class="row" id="picks" role="group" aria-label="Choose a change">
+    <button data-s="A" aria-pressed="true">A customer moves region</button>
+    <button data-s="B" aria-pressed="false">One day was wrong</button>
+    <button data-s="C" aria-pressed="false">The formula changes</button>
+    <button data-s="S" aria-pressed="false">The index is out of date</button>
+  </div>
+  <div class="stage">
+    <canvas id="scene" role="img" aria-label="Four tables drawn as stacked plates of day tiles. Affected partitions rise and turn red."></canvas>
+    <div>
+      <div class="big" id="n" aria-live="polite">53</div>
+      <p id="of">partitions rebuilt, instead of 185</p>
+      <div class="tbl" id="tbl"></div>
+      <p id="why"></p>
+      <div id="dayctl" hidden><label for="day">Which day was wrong? <span id="daylab"></span></label><input type="range" id="day" min="0" max="90" value="39"></div>
+      <p class="hint" style="margin-top:10px">Drag to turn the model. Click a day on the top plate to add or remove an order by this customer.</p>
+    </div>
+  </div>
+</div>
+
+<nav aria-label="Sections"><div class="wrap"><div class="scroll">
+  <a href="#problem">Problem</a><a href="#words">Six words</a><a href="#journey">Journey</a><a href="#impact">Impact rules</a><a href="#index">Key index</a><a href="#strategy">Strategy</a><a href="#branch">Publishing</a><a href="#proof">Proof</a><a href="#architecture">Architecture</a><a href="#failure">Failures</a><a href="#tradeoffs">Trade-offs</a><a href="#results">Results</a><a href="#check">Check yourself</a>
+</div></div></nav>
+
+<main>
+<section id="problem" class="field" style="--l:var(--onred)"><div class="wrap">
+  <h2>Fixing one row is easy. Finding everything built from it is not.</h2>
+  <p class="lead">Customer C101 was recorded in Kolkata but lives in Bengaluru. Correcting the customer table takes a second. But last month's revenue reports were already calculated with the old region, and they do not fix themselves.</p>
+  <div class="three">
+    <div><h3>Guess a date range</h3><p>"Rerun the last week." Fast, but if the customer also ordered a month ago, those reports stay wrong and nobody is told.</p></div>
+    <div><h3>Rebuild everything</h3><p>Safe, but you rewrite every day of every report, and have to explain why so many unrelated partitions changed.</p></div>
+    <div><h3>Know the answer</h3><p>C101 ordered on three days. That makes 3 daily partitions, 49 rolling ones and 1 month wrong. Rebuild those 53 and prove nothing was missed.</p></div>
+  </div>
+</div></section>
+
+<section id="words" style="--l:var(--blue)"><div class="wrap">
+  <h2>Six words you need</h2>
+  <dl class="two" style="display:grid">
+    <div><dt>Partition</dt><dd>One slice of a big table, stored as its own files. Here, usually one day. Think of a diary with a page per day: you can replace one page without touching the others.</dd></div>
+    <div><dt>Lakehouse</dt><dd>Tables kept as plain files in cheap storage, plus a catalog that says which files make up each table right now.</dd></div>
+    <div><dt>Backfill</dt><dd>Recalculating old partitions because something they were built from has changed.</dd></div>
+    <div><dt>Blast radius</dt><dd>Every partition that a change made wrong, directly or through other tables.</dd></div>
+    <div><dt>Contract</dt><dd>A short written promise about how one table's days depend on another's, such as "each day uses the previous 30 days".</dd></div>
+    <div><dt>Catalog branch</dt><dd>A private copy of the catalog's list of files, like a branch in Git. You can change tables there without affecting production.</dd></div>
+  </dl>
+</div></section>
+
+<section id="journey" style="--l:var(--red)"><div class="wrap">
+  <h2>The journey of one correction</h2>
+  <p>Six stops. The log lines come from a real run of the customer correction.</p>
+  <div class="stops" id="stops" role="group" aria-label="Steps"></div>
+  <div class="panel two" id="stop" aria-live="polite"></div>
+  <div class="row"><button id="play">Play the journey</button></div>
+</div></section>
+
+<section id="impact" style="--l:var(--red)"><div class="wrap">
+  <h2>How a wrong day spreads</h2>
+  <p>Reflow never guesses a dependency from code. Each table declares a contract, and contracts are simple arithmetic on dates. Choose one, then move the wrong day.</p>
+  <div class="row" id="rules" role="group" aria-label="Choose a rule">
+    <button data-r="same" aria-pressed="false">Same day</button><button data-r="roll" aria-pressed="true">Trailing 30 days</button><button data-r="month" aria-pressed="false">Calendar month</button>
+  </div>
+  <div><label for="d2">Wrong input day: <span id="d2lab"></span></label><input type="range" id="d2" min="0" max="90" value="39"></div>
+  <div>
+    <div class="cap"><b>Outputs that are now wrong</b><span id="wtxt"></span></div><div class="strip" id="w"></div>
+  </div>
+  <div>
+    <div class="cap"><b>Inputs that must be read to rebuild them</b><span id="rtxt"></span></div><div class="strip" id="r"></div>
+    <div class="months"><span>September</span><span>October</span><span>November</span></div>
+  </div>
+  <div class="two">
+    <div><h3>The direction trap</h3><p>A trailing window looks <em>back</em>, so damage spreads <em>forward</em>. The revenue for 25 October includes 10 October, so a mistake on the 10th reaches every day until 8 November.</p></div>
+    <div><h3>Reading is not writing</h3><p>To rebuild those 30 days you need 59 days of input. Reading only the 30 wrong days would produce tidy, plausible and wrong totals. Reflow keeps the two sets separate throughout.</p></div>
+  </div>
+</div></section>
+
+<section id="index" style="--l:var(--blue)"><div class="wrap">
+  <h2>From a customer to three days</h2>
+  <p>A customer has no date, so no date rule can say which days to rebuild. Reflow keeps an index from each key to the partitions it appears in. The lookup takes no Spark job.</p>
+  <div class="two">
+    <div class="panel">
+      <pre id="idx" aria-live="polite"></pre>
+      <div class="row" style="margin-top:14px"><button id="late">Add late orders</button><button id="rebuild" disabled>Rebuild the index</button></div>
+    </div>
+    <div>
+      <h3 id="idxh">The index matches the table</h3>
+      <p id="idxp"></p>
+      <div class="strip" id="idxs" style="margin-top:14px"></div>
+      <div class="months"><span>September</span><span>October</span><span>November</span></div>
+    </div>
+  </div>
+  <p>An index is trusted only if it is complete, describes the table's exact current snapshot, and matches its layout, key types and normalisation rules. If any of these fails, "customer not found" proves nothing, so Reflow widens to every day and says why.</p>
+</div></section>
+
+<section id="strategy" style="--l:var(--amber)"><div class="wrap">
+  <h2>Choosing the cheapest safe way to rebuild</h2>
+  <p>Once the wrong partitions are known, there are up to three valid ways to rewrite them. Example: a table where days 5, 9 and 24 of 30 are wrong.</p>
+  <div class="three" id="strat"></div>
+  <p>The estimate adds up startup, bytes read, bytes written, files and partitions, then scales by how earlier runs of the same table really went. A wider rewrite can win, because every Spark task has a fixed start-up cost, but only if it is estimated at least 20% cheaper. Selecting fewer partitions than are wrong is never an option.</p>
+</div></section>
+
+<section id="branch" style="--l:var(--green)"><div class="wrap">
+  <h2>Publishing is one pointer moving</h2>
+  <p>The rebuild happens on a branch that production cannot see. Publishing moves the <code>main</code> pointer to the tested commit, so all tables change together or not at all.</p>
+  <figure>
+    <div class="scroll"><svg viewBox="0 0 760 250" style="min-width:600px" role="img" aria-label="The main pointer moves from the base commit to the certified commit on the branch. If someone else commits to main first, publishing is refused.">
+      <path d="M60 180H250" stroke="var(--ink)" stroke-width="10" fill="none"/>
+      <path id="gmain" class="mv" d="M250 180H440" stroke="var(--ink)" stroke-width="10" fill="none" opacity="0"/>
+      <path d="M250 180L340 90H620" stroke="var(--red)" stroke-width="10" fill="none" stroke-linejoin="round"/>
+      <g fill="var(--bg)" stroke-width="7"><circle cx="90" cy="180" r="13" stroke="var(--ink)"/><circle cx="250" cy="180" r="13" stroke="var(--ink)"/>
+      <circle cx="380" cy="90" r="13" stroke="var(--red)"/><circle cx="490" cy="90" r="13" stroke="var(--red)"/><circle cx="610" cy="90" r="13" stroke="var(--red)"/>
+      <circle id="gnew" class="mv" cx="430" cy="180" r="13" stroke="var(--ink)" opacity="0"/></g>
+      <g font-size="15" text-anchor="middle"><text x="250" y="222">the plan's base</text><text x="380" y="58">daily</text><text x="490" y="58">30-day</text><text x="610" y="58">monthly, certified</text><text id="gnt" class="mv" x="430" y="222" opacity="0">someone else's commit</text></g>
+      <g id="flag" class="mv" style="transform:translate(250px,180px)"><path d="M0 -18l-9 -14h18z" fill="var(--green)"/><rect x="-36" y="-60" width="72" height="29" rx="6" fill="var(--green)"/><text x="0" y="-40" text-anchor="middle" font-size="16" font-weight="800" style="fill:var(--bg)">main</text></g>
+    </svg></div>
+    <figcaption id="gcap" aria-live="polite">Three tables are rebuilt and tested on the branch. Readers of production still see the old data.</figcaption>
+  </figure>
+  <div class="row"><button id="pub">Publish</button><button id="other">Someone commits first</button><button id="greset">Start again</button></div>
+  <p>The move says "go to the new commit, <em>only if</em> main is still where I started". This is a compare-and-swap. A normal merge would accept the second case and combine data that was never tested together.</p>
+</div></section>
+
+<section id="proof" style="--l:var(--green)"><div class="wrap">
+  <h2>Do not trust the plan. Check it.</h2>
+  <p>Before publishing, a separate checker recalculates every downstream table in full. It never sees the plan or the index, and compares every row. Try to sabotage a run; the numbers are from real sabotaged runs.</p>
+  <div class="row" id="sab" role="group" aria-label="Choose a run"><button data-k="ok" aria-pressed="true">Honest run</button><button data-k="omit" aria-pressed="false">Skip one day</button><button data-k="drop" aria-pressed="false">Lose one row</button></div>
+  <div class="panel" id="cmp" style="display:grid;gap:16px" aria-live="polite"></div>
+  <div class="two">
+    <div><h3>What it proves</h3><p>That the right partitions were chosen and that they were rebuilt correctly, for this data. Even a contract that is wrong is caught here, because the checker does not use contracts to pick days.</p></div>
+    <div><h3>What it cannot prove</h3><p>That the business formula is right. The checker runs the same formula, so a mistake in it is repeated faithfully on both sides.</p></div>
+  </div>
+</div></section>
+
+<section id="architecture" style="--l:var(--blue)"><div class="wrap">
+  <h2>The parts and who talks to whom</h2>
+  <p>Seven containers on one machine. Choose an action to see the path it takes.</p>
+  <div class="row" id="flows" role="group" aria-label="Choose an action"><button data-f="plan" aria-pressed="true">Make a plan</button><button data-f="run" aria-pressed="false">Rebuild and certify</button><button data-f="pub" aria-pressed="false">Publish</button></div>
+  <figure>
+    <div class="scroll"><svg viewBox="0 0 860 430" style="min-width:660px" role="img" aria-label="Browser and command line call the API. The API uses Postgres, Nessie and MinIO. The Spark worker takes jobs from Postgres and writes data to MinIO through Nessie." id="arch">
+      <g id="edges">
+        <path class="edge" data-e="ui-api" d="M190 90H330"/><path class="edge" data-e="cli-api" d="M190 210H260L300 170V125H330"/>
+        <path class="edge" data-e="api-pg" d="M430 130V295"/>
+        <path class="edge" data-e="api-nes" d="M530 80H670"/><path class="edge" data-e="api-min" d="M530 110H580L620 150V335H670"/>
+        <path class="edge" data-e="wk-pg" d="M190 340H330"/>
+        <path class="edge" data-e="wk-nes" d="M130 370V400H595V215H760V130"/><path class="edge" data-e="wk-min" d="M160 370V415H760V385"/>
+      </g>
+      <g id="nodes"></g>
+    </svg></div>
+    <figcaption>The API plans and controls but never runs Spark. The worker is the only part that processes data. All lasting state is in Postgres and the lakehouse, so any container can be restarted.</figcaption>
+  </figure>
+  <ol id="flowtext" aria-live="polite"></ol>
+  <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Job</th><th>Why this one</th></tr></thead><tbody id="parts"></tbody></table></div>
+  <p>Inside the code, everything that decides impact is pure logic with no database, network or Spark access. That is why the riskiest part can be tested in seconds.</p>
+</div></section>
+
+<section id="failure" style="--l:var(--amber)"><div class="wrap">
+  <h2>When a worker dies halfway</h2>
+  <p>A worker holds a job on a 30-second lease and renews it every 5 seconds. If it dies, renewals stop, the lease runs out and another worker takes over. The automated tests kill a real worker to check this.</p>
+  <figure><div class="scroll"><svg viewBox="0 0 860 210" style="min-width:660px" role="img" aria-label="Worker A renews its lease until it is killed. When the lease expires, worker B claims the job with a higher number and skips finished tasks.">
+    <g font-size="15"><text x="0" y="62" font-weight="800">Worker A</text><text x="0" y="142" font-weight="800">Worker B</text></g>
+    <rect x="90" y="42" width="250" height="30" fill="var(--blue)"/><rect x="340" y="42" width="250" height="30" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 6"/>
+    <g fill="var(--bg)" id="beats"></g>
+    <path d="M330 34l20 46M350 34l-20 46" stroke="var(--red)" stroke-width="7"/>
+    <rect id="wb" x="600" y="122" width="250" height="30" fill="var(--green)"/>
+    <path d="M595 30V165" stroke="var(--ink)" stroke-width="2"/>
+    <g font-size="14"><text x="92" y="30">claims job, number 1</text><text x="340" y="22" text-anchor="middle">killed</text><text x="465" y="62" text-anchor="middle">nobody renews</text><text x="588" y="186" text-anchor="end">lease expires, up to 30 s later</text><text x="604" y="112">claims job, number 2</text><text x="604" y="176">skips the finished tasks</text></g>
+  </svg></div><figcaption>If worker A was only frozen and wakes up, its number is out of date, so it can no longer record progress. This is called fencing.</figcaption></figure>
+  <div class="scroll"><table class="stack"><thead><tr><th>What goes wrong</th><th>What happens</th></tr></thead><tbody>
+    <tr><td>Production changes during a run</td><td>The run becomes stale and cannot be published. One click makes a new plan for the same change.</td></tr>
+    <tr><td>A rebuild task runs twice</td><td>No harm. A task replaces whole partitions, so repeating it gives the same result.</td></tr>
+    <tr><td>The connection drops during publishing</td><td>Publishing again checks whether the move already happened, then only finishes the records. No new plan can start until it has.</td></tr>
+    <tr><td>Bad source data arrives</td><td>Quality checks fail on the branch. Production never sees it.</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section id="tradeoffs" style="--l:var(--ink)"><div class="wrap">
+  <h2>What each decision costs</h2>
+  <p>None of these is free. The last column is when you would choose differently.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Decision</th><th>What you gain</th><th>What you pay</th><th>Choose otherwise if</th></tr></thead><tbody id="trade"></tbody></table></div>
+</div></section>
+
+<section id="results" style="--l:var(--red)"><div class="wrap">
+  <h2>What it saves, and what it does not</h2>
+  <p>Measured on a laptop (Apple M4) with 100,000 orders and 5,000 customers over 91 days. Median of three runs, compared with rebuilding every downstream partition.</p>
+  <div class="two">
+    <div><h3>Rows written, one day of orders corrected</h3><div class="cmp" style="margin-top:10px"><div><span>Reflow</span><b class="s" style="width:29.3%">151,683</b></div><div><span>Everything</span><b style="width:100%">517,396</b></div></div></div>
+    <div><h3>Rows written, one customer corrected</h3><div class="cmp" style="margin-top:10px"><div><span>Reflow</span><b class="s" style="width:47.9%">247,236</b></div><div><span>Everything</span><b style="width:100%">516,333</b></div></div></div>
+    <div><h3>Rebuild time, one day of orders</h3><div class="cmp" style="margin-top:10px"><div><span>Reflow</span><b class="s" style="width:49.1%">2.8 s</b></div><div><span>Everything</span><b style="width:100%">5.7 s</b></div></div></div>
+    <div><h3>Rebuild time, one customer</h3><div class="cmp" style="margin-top:10px"><div><span>Reflow</span><b class="s" style="width:85%">5.1 s</b></div><div><span>Everything</span><b style="width:100%">6.0 s</b></div></div><p class="hint">The ranges of the three runs overlap, so this is not a proven time saving.</p></div>
+  </div>
+  <div class="panel two">
+    <div><h3>The honest part</h3><p>The proof recalculates everything. In one customer correction, the rebuild took about 4 seconds and the checks about 11. A certified run therefore uses <strong>more</strong> computing than a plain full rebuild.</p></div>
+    <div class="cmp" style="align-content:center"><div><span>Rebuild</span><b class="s" style="width:36%">about 4 s</b></div><div><span>Checks</span><b class="c" style="width:100%">about 11 s</b></div></div>
+  </div>
+  <div class="three">
+    <div><h3>Less production churn</h3><p>132 of the 185 downstream partitions keep exactly the same files after the customer correction, and Reflow verifies that.</p></div>
+    <div><h3>An answer, not a guess</h3><p>Each rebuilt day can say why it was selected, step by step. The correction changed 54 rows; you can see one example per table.</p></div>
+    <div><h3>No silent mistakes</h3><p>A missed day or a lost row blocks publishing, instead of being found by a customer next quarter.</p></div>
+  </div>
+  <p>Larger data and clusters were not measured. Where data dominates start-up time, skipping partitions should matter more, but that is an expectation, not a result.</p>
+</div></section>
+
+<section id="fit" style="--l:var(--blue)"><div class="wrap">
+  <h2>Where it fits</h2>
+  <div class="two">
+    <div><h3>A good fit</h3><p>Tables split by day or month, corrections that arrive often, reports people make decisions from, and a need to explain what was changed and why.</p></div>
+    <div><h3>Not a fit</h3><p>Streaming, row-by-row fixes, joins on ranges or fuzzy matches (they fall back to a full rebuild), or a shared server: it has no login and is built for one machine.</p></div>
+  </div>
+  <p>It does not replace a scheduler such as Airflow. Your daily loads stay where they are; Reflow handles the "something old was wrong" case.</p>
+</div></section>
+
+<section id="check" style="--l:var(--amber)"><div class="wrap">
+  <h2>Check yourself</h2>
+  <div id="quiz"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap" style="display:grid;gap:14px">
+  <h2>Go deeper</h2>
+  <p>Browse recorded runs in the <a href="https://reflow-swart.vercel.app/">online version</a>, or read the <a href="https://github.com/Ayush865/reflow">code on GitHub</a>. Good places to start:</p>
+  <div class="row" id="files" style="gap:4px 22px"></div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id), N=91, calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const day=i=>new Date(Date.UTC(2026,8,1+i)).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const mon=i=>i<30?0:i<61?1:2, range=(a,b)=>Array.from({length:b-a+1},(_,k)=>a+k), all=range(0,N-1);
+const uniq=a=>[...new Set(a)].sort((x,y)=>x-y);
+// The same rules as backend/src/reflow/domain/impact/rules.py
+const rules={same:d=>[d],roll:d=>range(d,Math.min(d+29,N-1)),month:d=>all.filter(i=>mon(i)===mon(d))};
+const reads={same:o=>o,roll:o=>uniq(o.flatMap(t=>range(Math.max(0,t-29),t))),month:o=>uniq(o.flatMap(rules.month))};
+const press=(box,b)=>box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+const spans=a=>{const o=[];for(const i of a){const l=o[o.length-1];l&&l[1]===i-1?l[1]=i:o.push([i,i])}return o.map(([a,b])=>a===b?day(a):day(a)+' to '+day(b)).join(', ')};
+
+/* ---------- 3D model ---------- */
+let scen='A', orders=[30,34,49], wrong=39, want=[], born=0;
+const cv=$('scene'), cx=cv.getContext('2d');
+const plates=[{n:'Orders',y:14.7},{n:'Daily revenue',y:9.8},{n:'30-day revenue',y:4.9},{n:'Monthly revenue',y:0}];
+const boxes=[];
+for(const L of [0,1,2]) for(const i of all) boxes.push({L,i,x:Math.floor((i+1)/7)-6.5,z:(i+1)%7-3,w:.42,d:.42,h:0,c:0});
+[[-7,-2.75],[-2.6,1.85],[2,6.9]].forEach(([a,b],i)=>boxes.push({L:3,i,x:(a+b)/2,z:0,w:(b-a)/2,d:3.4,h:0,c:0}));
+function impact(){
+  const src=scen==='A'?orders:scen==='B'?[wrong]:all, full=scen==='C'||scen==='S';
+  const daily=full?all:src, roll=full?all:uniq(src.flatMap(rules.roll)), month=uniq((full?all:src).map(mon));
+  return [scen==='C'?[]:scen==='S'?[]:src,daily,roll,month];
+}
+function setScene(){
+  want=impact(); born=performance.now();
+  const total=(scen==='B'?1:0)+want[1].length+want[2].length+want[3].length, wide=scen==='S';
+  $('n').textContent=total; $('n').className='big'+(wide?' wide':'');
+  $('of').textContent=(total===1?'partition':'partitions')+' rebuilt, '+(total===185?'which is every one downstream':'instead of '+(scen==='B'?186:185));
+  const lab=['Orders','Daily revenue','30-day revenue','Monthly revenue'], of=[91,91,91,3];
+  $('tbl').innerHTML=lab.map((l,k)=>{const n=want[k].length,b=k===0&&scen!=='B';
+    return `<div class="r"><span>${l}</span><b>${k===0&&scen==='A'?n+' matched, none rewritten':k===0&&scen!=='B'?'not rewritten':n+' of '+of[k]}</b><div class="bar"><i class="${wide?'a':b?'b':''}" style="width:${100*n/of[k]}%"></i></div></div>`}).join('');
+  $('why').textContent={A:orders.length?`This customer ordered on ${spans(orders)}. Each order day spreads into the 30-day windows after it, and into its month.`:'No orders, so nothing downstream is wrong. An up-to-date index proves it.',
+    B:`${day(wrong)} is rebuilt in orders and daily revenue, then in every 30-day window that contains it.`,
+    C:'A new revenue formula applies to all history, so every partition is wrong. Here selecting saves nothing, and Reflow does not pretend otherwise.',
+    S:'Orders changed after the index was built. The three days may no longer be all of them, so Reflow rebuilds everything instead of guessing.'}[scen];
+  $('dayctl').hidden=scen!=='B'; $('daylab').textContent=day(wrong);
+  if(calm||!vis) settle(); draw();
+}
+let yaw=-.42, pitch=.45, drag=null, vis=true, W=0, H=0, S=1, spin=0, faces=[];
+const css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();
+  const k=document.createElement('canvas').getContext('2d',{willReadFrequently:true});k.fillStyle=c;k.fillRect(0,0,1,1);return [...k.getImageData(0,0,1,1).data].slice(0,3)};
+let pal={}; const readPal=()=>{for(const v of ['tile','red','blue','amber','ink','bg'])pal[v]=css('--'+v)};
+const mix=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t), rgb=(a,k=1)=>`rgb(${a.map(v=>Math.round(v*k)).join()})`;
+const proj=(x,y,z,Y)=>{const c=Math.cos(Y),s=Math.sin(Y),X=x*c-z*s,D=x*s+z*c;return [W/2+X*S,H*.5+(D*Math.sin(pitch)-(y-7.6)*Math.cos(pitch))*S,D]};
+function target(b){return want[b.L].includes(b.i)?1:0}
+function delay(b){ if(b.L===3)return 1900; if(b.L<2)return b.L*650;
+  const src=want[1]; if(src.length>40)return 1200+b.i*6; let m=99; for(const s of src) if(b.i>=s) m=Math.min(m,b.i-s); return 1250+m*22}
+function settle(){for(const b of boxes)b.c=target(b)}
+function draw(){
+  const now=performance.now()-born, Y=yaw+(calm?0:Math.sin(spin)*.09);
+  cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); cx.clearRect(0,0,W,H); faces=[];
+  const poly=(p,f)=>{cx.beginPath();p.forEach((q,k)=>k?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fillStyle=f;cx.fill()};
+  const hot=b=>scen==='S'?pal.amber:b.L===0&&scen!=='B'?pal.blue:pal.red;
+  for(const L of [3,2,1,0]){
+    const y=plates[L].y;
+    if(L<3){ // beams down to the plate below
+      const list=L===0?want[1]:L===1?want[1]:[]; const a=Math.max(0,Math.min(1,(now-(L*650+250))/400));
+      if((list.length<=12)&&!(L===0&&scen==='C')&&a>0) for(const i of list){const b=boxes[i],p=proj(b.x,y,b.z,Y),q=proj(b.x,plates[L+1].y+.5,b.z,Y);
+        cx.strokeStyle=`rgba(${pal.red.join()},.65)`;cx.lineWidth=2.5;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(p[0]+(q[0]-p[0])*a,p[1]+(q[1]-p[1])*a);cx.stroke()}
+    }
+    const list=boxes.filter(b=>b.L===L).map(b=>[b,proj(b.x,0,b.z,Y)[2]]).sort((a,b)=>a[1]-b[1]);
+    for(const [b] of list){
+      const h=.16+b.c*(L===3?.55:.62), base=mix(pal.tile,hot(b),b.c);
+      const P=(sx,yy,sz)=>proj(b.x+sx*b.w,yy,b.z+sz*b.d,Y);
+      const c=Math.cos(Y),s=Math.sin(Y), fx=s>0?1:-1, fz=c>0?1:-1;
+      poly([P(fx,y,-1),P(fx,y,1),P(fx,y+h,1),P(fx,y+h,-1)],rgb(base,.62));
+      poly([P(-1,y,fz),P(1,y,fz),P(1,y+h,fz),P(-1,y+h,fz)],rgb(base,.8));
+      const top=[P(-1,y+h,-1),P(1,y+h,-1),P(1,y+h,1),P(-1,y+h,1)]; poly(top,rgb(base));
+      if(L===0)faces.push([b.i,top]);
+      if(L===3){const m=proj(b.x,y+h,-2.3,Y);cx.fillStyle=b.c>.5?'#fff':rgb(pal.ink);if(b.c>.5&&(scen==='S'||pal.bg[0]<100))cx.fillStyle='#111318';cx.font='600 14px Figtree,system-ui,sans-serif';cx.textAlign='center';cx.fillText(['Sep','Oct','Nov'][b.i],m[0],m[1]+5)}
+    }
+    // name below the leftmost corner of the plate
+    const cs=[[-7.2,-3.6],[7.2,-3.6],[7.2,3.6],[-7.2,3.6]].map(([x,z])=>proj(x,y,z,Y)), left=cs.reduce((a,b)=>b[0]<a[0]?b:a);
+    cx.fillStyle=rgb(pal.ink);cx.font='800 15px Figtree,system-ui,sans-serif';cx.textAlign='left';
+    const at=[Math.max(4,left[0]),Math.min(H-8,left[1]+26)];cx.lineJoin='round';cx.lineWidth=5;cx.strokeStyle=rgb(pal.bg);cx.strokeText(plates[L].n,...at);cx.fillText(plates[L].n,...at);
+  }
+}
+let raf=0,last=0;
+function loop(t){raf=0;if(!vis)return;const dt=Math.min(50,t-last);last=t;
+  const now=performance.now()-born;let busy=false;
+  for(const b of boxes){const g=target(b);if(b.c!==g&&(g===0||now>delay(b))){b.c+=Math.sign(g-b.c)*Math.min(Math.abs(g-b.c),dt/260);}if(b.c!==g)busy=true}
+  if(!drag)spin+=dt/2600; if(!calm||busy||drag)draw(); raf=requestAnimationFrame(loop)}
+const go=()=>{if(!raf&&vis&&!calm){last=performance.now();raf=requestAnimationFrame(loop)}};
+const roScene=new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;S=Math.min(W/15.6,H/20);readPal();draw()});roScene.observe(cv);
+const ioScene=new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()});ioScene.observe(cv);
+const repaint=()=>{readPal();draw()};
+new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',repaint);
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,far:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.far=Math.max(drag.far,Math.hypot(dx,dy));yaw=drag.yaw-dx*.008;if(e.pointerType==='mouse')pitch=Math.max(.3,Math.min(1.1,drag.pitch+dy*.005));draw()});
+cv.addEventListener('pointercancel',()=>drag=null);
+cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.far>6)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  for(const [i,p] of faces.slice().reverse()){let inn=false;for(let a=0,b=3;a<4;b=a++)if((p[a][1]>y)!==(p[b][1]>y)&&x<(p[b][0]-p[a][0])*(y-p[a][1])/(p[b][1]-p[a][1])+p[a][0])inn=!inn;
+    if(inn){if(scen==='B'){wrong=i;$('day').value=i}else{if(scen!=='A'){scen='A';press($('picks'),$('picks').querySelector('[data-s=A]'))}orders=orders.includes(i)?orders.filter(v=>v!==i):uniq([...orders,i])}setScene();return}}});
+$('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;scen=b.dataset.s;if(scen==='A')orders=[30,34,49];press($('picks'),b);setScene()});
+$('day').addEventListener('input',e=>{wrong=+e.target.value;setScene()});
+readPal();setScene();go();document.fonts?.ready.then(draw);
+
+/* ---------- journey ---------- */
+const stops=[
+ ['Describe','You say what changed: which table, which customer, which column, and why. A vague "rerun October" is not accepted, because it hides the question.','You, in the UI or the command line','Source model  silver.customers\nChanged key   customer_id = C101\nChanged column region\nReason        recorded in Kolkata but is in Bengaluru'],
+ ['Plan','Reflow walks from the changed table to everything built from it. The index gives three order days, and each contract maps them onward. Nothing is written.','The API, using only table metadata','Key index silver.orders: 3 rows match\ndaily_customer_revenue   3 of 91\ncustomer_revenue_30d    49 of 91\nmonthly_region_revenue   1 of 3'],
+ ['Choose','For each table it picks the cheapest valid way to rebuild and shows the estimate with its inputs. You approve the plan, or do not.','The API decides, you approve','Strategy  SELECTIVE_PARTITION_RECOMPUTE\nReads     78 days of daily revenue\nWrites    49 days of 30-day revenue\nEstimated duration 3.5s'],
+ ['Rebuild','A worker creates a private branch from the exact production version the plan used, then replaces the chosen partitions table by table.','The Spark worker','11:12:03 Created branch reflow/run_1e10…\n11:12:04 Wrote 2765 rows in 3 file(s)\n11:12:05 Wrote 154695 rows in 31 file(s)\n11:12:06 Wrote 89771 rows in 18 file(s)\n11:12:07 Wrote 5 rows in 1 file(s)'],
+ ['Certify','The checker recalculates all three tables from scratch, without the plan, and compares every row. It also confirms that all other partitions still use the same files.','The worker, with independent logic for choosing days','11:12:11 Recomputing the full reference\n11:12:17 432352 candidate rows against\n         432352 reference rows,\n         0 partition(s) differ\n11:12:18 26 of 26 checks passed'],
+ ['Publish','You press Publish. If production is still the version the run was built on, one pointer moves and all three tables change at once. The key index is then refreshed if orders changed.','You decide, the API moves the pointer','READY_TO_PUBLISH\nPublish gate: open\nPUBLISHED']];
+$('stops').innerHTML=stops.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join('');
+let at=0,timer=0;
+function stop(i){at=i;$('stops').style.setProperty('--p',i/5);[...$('stops').children].forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);b.classList.toggle('done',k<i)});
+  const s=stops[i];$('stop').innerHTML=`<div><h3>${s[0]}</h3><p>${s[1]}</p><p class="hint">Who does it: ${s[2]}</p></div><pre>${s[3]}</pre>`}
+const halt=()=>{clearInterval(timer);timer=0;$('play').textContent='Play the journey'};
+$('stops').addEventListener('click',e=>{const b=e.target.closest('button');if(b){halt();stop(+b.dataset.i)}});
+$('play').addEventListener('click',()=>{if(timer)return halt();$('play').textContent='Pause';stop(at===5?0:at);timer=setInterval(()=>{if(at===5)return halt();stop(at+1);if(at===5)halt()},3600)});
+stop(1);
+
+/* ---------- impact rules ---------- */
+const strip=(el,f)=>{if(!el.children.length)el.innerHTML='<i></i>'.repeat(N);[...el.children].forEach((c,i)=>c.className=f(i)||'')};
+let rule='roll';
+function spread(){const d=+$('d2').value,w=rules[rule](d),r=reads[rule](w),n=rule==='month'?1:w.length;
+  $('d2lab').textContent=day(d);strip($('w'),i=>w.includes(i)?'r':'');strip($('r'),i=>i===d?'r':r.includes(i)?'b':'');
+  $('wtxt').textContent=rule==='month'?'1 month, '+spans(w):`${n} ${n===1?'day':'days'}, ${spans(w)}`;$('rtxt').textContent=`${r.length} ${r.length===1?'day':'days'}, ${spans(r)}`}
+$('d2').addEventListener('input',spread);$('rules').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rule=b.dataset.r;press($('rules'),b);spread()}});spread();
+
+/* ---------- index ---------- */
+let stale=false;
+function index(){$('idx').textContent=`key    days it appears in\nC100   …\nC101   2026-10-01  2026-10-05  2026-10-20\nC102   …\n\nindex describes snapshot  …4999\ntable is at snapshot      ${stale?'…6090   changed':'…4999   same'}`;
+  $('idxh').textContent=stale?'The index is out of date':'The index matches the table';
+  $('idxp').textContent=stale?'New orders arrived. One of them could belong to C101, and the index would not know. All 91 days are selected, with a warning.':'So these three days are all of them. 88 other days are safely left alone.';
+  strip($('idxs'),i=>stale?'a':[30,34,49].includes(i)?'r':'');$('late').disabled=stale;$('rebuild').disabled=!stale}
+$('late').addEventListener('click',()=>{stale=true;index()});$('rebuild').addEventListener('click',()=>{stale=false;index()});index();
+
+/* ---------- strategy ---------- */
+$('strat').innerHTML=[['Selected partitions','Writes 3 days. Least data, but scattered days can mean more separate tasks.',[4,8,23]],['One range','Writes 20 days in one sweep, from the first wrong day to the last. Extra days are rebuilt with the same result.',range(4,23)],['Full table','Writes all 30. Always valid, and the only choice when everything is affected or the table has no partitions.',range(0,29)]]
+ .map(([h,p,s])=>`<div><h3>${h}</h3><div class="strip" style="grid-template-columns:repeat(30,minmax(0,1fr));margin-block:10px 6px">${range(0,29).map(i=>`<i class="${[4,8,23].includes(i)?'r':s.includes(i)?'a':''}"></i>`).join('')}</div><p>${p}</p></div>`).join('');
+
+/* ---------- branch ---------- */
+let moved=false;
+function flag(x,y,cap){$('flag').style.transform=`translate(${x}px,${y}px)`;$('gcap').innerHTML=cap}
+function other(on){moved=on;for(const i of ['gmain','gnew','gnt'])$(i).setAttribute('opacity',on?1:0)}
+$('pub').addEventListener('click',()=>moved?flag(430,180,'<span class="no">Refused.</span> Main is no longer at the base, so this result was never tested against what is live now. The run becomes stale. Plan again from the new version.'):(flag(610,90,'<span class="ok">Published.</span> All three tables switched at the same moment. The old version is still in history.'),$('pub').disabled=$('other').disabled=true));
+$('other').addEventListener('click',()=>{other(true);flag(430,180,'Another job wrote to production while the run was being tested. Now try to publish.');$('other').disabled=true});
+$('greset').addEventListener('click',()=>{other(false);$('pub').disabled=$('other').disabled=false;flag(250,180,'Three tables are rebuilt and tested on the branch. Readers of production still see the old data.')});
+
+/* ---------- proof ---------- */
+const runs={ok:[[],[],[],'26 of 26 checks passed. Publishing is allowed.',1],
+ omit:[[49],range(49,78),[1],'23 of 26 checks passed. Publishing is blocked: 20 October was affected but never rebuilt.',0],
+ drop:[[34],range(34,63),[1],'23 of 26 checks passed. Publishing is blocked: 5 October has 1 row fewer than the reference.',0]};
+let sweep=0;
+function prove(k){const r=runs[k],mo=all.filter(i=>r[2].includes(mon(i)));clearInterval(sweep);
+  $('cmp').innerHTML=[['Daily revenue',r[0],91],['30-day revenue',r[1],91],['Monthly revenue',mo,3]].map(([n,b,t],j)=>`<div><div class="cap"><b>${n}</b><span>${(j===2?r[2].length:b.length)||'no'} ${t===3?'month':'day'}${(j===2?r[2].length:b.length)===1?' differs':'s differ'}</span></div><div class="strip"></div></div>`).join('')+`<p><b class="${r[4]?'ok':'no'}">${r[3]}</b></p>`;
+  const rows=[r[0],r[1],mo],els=[...$('cmp').querySelectorAll('.strip')];let x=calm?N:0;const paint=()=>els.forEach((e,j)=>strip(e,i=>i>=x?'':rows[j].includes(i)?'r':'g'));paint();
+  if(!calm)sweep=setInterval(()=>{x+=3;paint();if(x>=N)clearInterval(sweep)},22)}
+$('sab').addEventListener('click',e=>{const b=e.target.closest('button');if(b){press($('sab'),b);prove(b.dataset.k)}});prove('ok');
+
+/* ---------- architecture ---------- */
+const nodes=[['ui','Web UI','React',30,55],['cli','Command line','same public API',30,180],['api','API','FastAPI, no Spark',330,55],['wk','Worker','Spark, Iceberg',30,310],['pg','Postgres','plans, jobs, index',330,310],['nes','Nessie','catalog, branches',670,55],['min','MinIO','data files',670,310]];
+$('nodes').innerHTML=nodes.map(([id,a,b,x,y])=>{const w=id==='api'||id==='pg'?200:160;return `<g class="node" data-n="${id}"><rect x="${x}" y="${y}" width="${w}" height="75" rx="10"/><text x="${x+w/2}" y="${y+33}" text-anchor="middle" font-size="18" font-weight="800">${a}</text><text x="${x+w/2}" y="${y+56}" text-anchor="middle" font-size="14">${b}</text></g>`}).join('');
+const flows={plan:[['ui-api','cli-api','api-pg','api-nes','api-min'],['The UI or command line sends the change to the API.','The API asks Nessie for the current production version, and reads table metadata from MinIO.','It looks up the customer in the key index in Postgres.','It works out the impact and saves the plan in Postgres. No data is written to the lakehouse.']],
+ run:[['ui-api','api-pg','wk-pg','wk-nes','wk-min'],['You approve. The API adds a job to a table in Postgres.','The worker claims it and creates a branch in Nessie.','Spark reads inputs and writes new partition files to MinIO, committed on the branch.','The checker recalculates everything and stores the results in Postgres.']],
+ pub:[['ui-api','api-pg','api-nes'],['You press Publish. The API locks the run and rechecks every condition.','It asks Nessie to move main, only if main has not changed. No files are copied.','It marks the run as published and queues any index refresh.']]};
+function flow(k){const [e,t]=flows[k],on=new Set(e.flatMap(x=>x.split('-')));document.querySelectorAll('[data-e]').forEach(p=>p.classList.toggle('on',e.includes(p.dataset.e)));
+  document.querySelectorAll('[data-n]').forEach(g=>g.classList.toggle('on',on.has(g.dataset.n)));$('flowtext').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+$('flows').addEventListener('click',e=>{const b=e.target.closest('button');if(b){press($('flows'),b);flow(b.dataset.f)}});flow('plan');
+const tr=a=>a.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('parts').innerHTML=tr([['Spark 4.1','Does the heavy calculation','The common engine for tables larger than memory'],['Iceberg 1.12','Table format: which files belong to which partition','Replaces whole partitions safely and keeps old versions readable'],['Nessie','Catalog with branches across many tables','One move publishes several tables together'],['MinIO','Stores the files, using the S3 interface','Runs locally for free; any S3 store can replace it'],['Postgres','Plans, runs, job queue, key index and audit trail, plus Nessie\'s own records','One dependable database in place of a separate queue'],['FastAPI and React','API and user interface','Typed on both sides, with the API as the only entrance']]);
+
+/* ---------- failures, trade-offs, quiz, files ---------- */
+$('beats').innerHTML=range(0,5).map(i=>`<circle cx="${112+i*40}" cy="57" r="6"/>`).join('');
+$('trade').innerHTML=tr([
+ ['Contracts are written by people','Exact, reviewable, never a guess from code','Someone must write them, and can be wrong','You accept approximate lineage for exploration'],
+ ['Prove with a full recalculation','Catches wrong contracts, plans and rebuilds','At least the cost of a full rebuild','Tables are huge: check a sample, or only when contracts change'],
+ ['When unsure, rebuild more','Never silently misses a day','Some large rebuilds after each index change','Cost matters more than correctness'],
+ ['Replace whole partitions','Repeats are harmless, partitions are easy to compare','Rewrites many unchanged rows: 247,236 for 54 changed','Changes are tiny: row-level merges write less'],
+ ['Refuse if production moved','Only tested data goes live','Unrelated writes also force a new plan','Production changes every minute'],
+ ['Queue inside Postgres','One system less to run; state and jobs change together','Up to 30 s delay after a crash, one job at a time','You need many workers or high volume'],
+ ['Everything on one laptop','Free, private, repeatable','No login, and no proof at large scale','A team shares it']]);
+$('quiz').innerHTML=[
+ ['10 October was wrong. Why is the 30-day figure for 9 November fine?','A trailing 30-day window ending on 9 November starts on 11 October. The 10th is no longer in it. The last affected day is 8 November.'],
+ ['The index has no entry for customer C999. Is nothing affected?','Only if the index is valid. If it is complete and matches the table exactly, no entry means no orders. If it is stale, a missing entry proves nothing.'],
+ ['Why not simply merge the branch into main?','Another commit could have landed on main in the meantime. The merge would succeed, but the combined result was never checked. Moving the pointer only from the known base makes that impossible.'],
+ ['A contract says "same day" but the code really uses 7 days. What happens?','The plan selects too few days. The checker does not use the contract, so it finds six more days that differ, and publishing is blocked.'],
+ ['When does Reflow save nothing?','When all history changes, such as a new formula. Also in total computing time whenever you certify, since the check recalculates everything.']]
+ .map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+const gh='https://github.com/Ayush865/reflow/blob/main/';
+$('files').innerHTML=[['Impact rules','backend/src/reflow/domain/impact/rules.py'],['Planner','backend/src/reflow/domain/planning/planner.py'],['Strategy choice','backend/src/reflow/domain/estimation/optimizer.py'],['Executor','backend/src/reflow/execution/executor.py'],['Independent checker','backend/src/reflow/certification/oracle.py'],['Benchmark','docs/BENCHMARK.md'],['Design decisions','docs/DECISIONS.md']].map(([n,p])=>`<a href="${gh+p}" style="line-height:44px">${n}</a>`).join('');
+}
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@ import { api } from "../../api/endpoints";
 import type { Check, Run, Task } from "../../api/types";
 import { ErrorNote, Hash, Modal, Notice, Panel, Verdict, useAction } from "../../components/ui";
 import { count, time } from "../../lib/format";
+import { RECORDED } from "../../lib/recorded";
 import { canPublish } from "./runState";
 
 interface Props {
@@ -110,9 +111,11 @@ export default function PublishGate(props: Props) {
             ` ${run.gate.warnings_to_acknowledge.length} warning(s) to acknowledge.`}
         </p>
       )}
-      <button type="button" className="btn btn-primary" disabled={!canPublish(run)} onClick={() => setOpen(true)}>
-        Publish
-      </button>
+      {!RECORDED && (
+        <button type="button" className="btn btn-primary" disabled={!canPublish(run)} onClick={() => setOpen(true)}>
+          Publish
+        </button>
+      )}
       {open && <Confirm {...props} onClose={() => setOpen(false)} />}
     </Panel>
   );

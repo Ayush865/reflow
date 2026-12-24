@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../../api/endpoints";
 import type { DiffRow, Measurement, Run } from "../../api/types";
 import { Empty, Loaded, Pager, Panel, Table } from "../../components/ui";
+import { RECORDED } from "../../lib/recorded";
 import { delta } from "../../lib/decimal";
 import { bytes, count, seconds, sentence } from "../../lib/format";
 import { usePoll } from "../../lib/usePoll";
@@ -193,14 +194,16 @@ export function CertificatePanel({ run }: { run: Run }) {
       <Loaded state={state}>
         {(markdown) => (
           <div className="space-y-2">
-            <div className="flex flex-wrap gap-2">
-              <a className="btn" href={api.certificateUrl(run.run_id, "json")} download>
-                Download JSON
-              </a>
-              <a className="btn" href={api.certificateUrl(run.run_id, "markdown")} download>
-                Download Markdown
-              </a>
-            </div>
+            {!RECORDED && (
+              <div className="flex flex-wrap gap-2">
+                <a className="btn" href={api.certificateUrl(run.run_id, "json")} download>
+                  Download JSON
+                </a>
+                <a className="btn" href={api.certificateUrl(run.run_id, "markdown")} download>
+                  Download Markdown
+                </a>
+              </div>
+            )}
             <details>
               <summary className="cursor-pointer">View certificate</summary>
               <pre className="bg-sunken mt-2 max-h-[32rem] overflow-auto rounded p-3 text-xs whitespace-pre-wrap break-words">

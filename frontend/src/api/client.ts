@@ -13,6 +13,11 @@ export async function request<T>(
   path: string,
   init: { method?: string; body?: unknown; headers?: Record<string, string>; signal?: AbortSignal; as?: "text" } = {},
 ): Promise<T> {
+  // Written out, not imported, so that the normal build drops the branch and the recording with it.
+  if (import.meta.env.MODE === "recorded") {
+    const { answer, recording } = await import("./recorded");
+    return answer(await recording(), path, init.method ?? (init.body === undefined ? "GET" : "POST")) as T;
+  }
   let response: Response;
   try {
     response = await fetch(path, {

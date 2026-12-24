@@ -1,0 +1,8 @@
+# Upload only what the read-only online version is built from.
+/*
+!/frontend
+!/site
+!/vercel.json
+frontend/node_modules
+frontend/dist
+frontend/tests

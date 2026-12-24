@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Link, NavLink, Route, Routes } from "react-router";
 import { Loading } from "./components/ui";
+import { RECORDED } from "./lib/recorded";
 import NewChangePage from "./features/change/NewChangePage";
 import IndexesPage from "./features/indexes/IndexesPage";
 import OverviewPage from "./features/overview/OverviewPage";
@@ -23,6 +24,8 @@ const NAV = [
   ["/system", "System"],
 ] as const;
 
+const REPOSITORY = "https://github.com/Ayush865/reflow";
+
 export default function App() {
   return (
     <>
@@ -33,7 +36,7 @@ export default function App() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 px-3 py-2 sm:px-4">
           <strong className="text-base">Reflow</strong>
           <nav aria-label="Main" className="flex flex-wrap gap-x-4">
-            {NAV.map(([to, label]) => (
+            {NAV.filter(([to]) => !RECORDED || to !== "/changes/new").map(([to, label]) => (
               <NavLink
                 key={to}
                 to={to}
@@ -45,12 +48,19 @@ export default function App() {
             ))}
           </nav>
         </div>
+        {RECORDED && (
+          <p className="bg-sunken px-3 py-2 text-center">
+            <strong>Recorded demo.</strong> Every plan, check and number comes from real runs on a laptop. Nothing can
+            be changed here. <a href="/how-it-works.html">See how it works</a> or{" "}
+            <a href={REPOSITORY}>run it yourself</a>.
+          </p>
+        )}
       </header>
       <main id="main" className="mx-auto max-w-7xl p-3 sm:p-4">
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<OverviewPage />} />
-            <Route path="/changes/new" element={<NewChangePage />} />
+            {!RECORDED && <Route path="/changes/new" element={<NewChangePage />} />}
             <Route path="/plans/:planId" element={<PlanPage />} />
             <Route path="/runs" element={<RunsPage />} />
             <Route path="/runs/:runId" element={<RunPage />} />

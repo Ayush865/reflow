@@ -4,6 +4,7 @@ import type { IndexInfo, KeyLookup, Model } from "../../api/types";
 import { Empty, ErrorNote, Loaded, Page, Panel, Table, Verdict, useAction } from "../../components/ui";
 import { useJob } from "../../components/useJob";
 import { count, ranges, sentence, time } from "../../lib/format";
+import { RECORDED } from "../../lib/recorded";
 import { usePoll } from "../../lib/usePoll";
 import { parseKeys } from "../change/form";
 
@@ -80,19 +81,21 @@ function Index({ index, model, onRebuilt }: { index: IndexInfo; model?: Model; o
             </>
           )}
         </p>
-        <div>
-          <ErrorNote error={job.error} />
-          <button
-            type="button"
-            className="btn"
-            disabled={job.busy}
-            onClick={() => job.start(() => api.rebuildIndex(index.model_id, index.columns))}
-          >
-            {job.busy ? "Rebuilding" : "Rebuild index"}
-          </button>
-          {job.status && <span className="text-dim ml-2">{job.status}</span>}
-        </div>
-        {model && <Lookup index={index} model={model} />}
+        {!RECORDED && (
+          <div>
+            <ErrorNote error={job.error} />
+            <button
+              type="button"
+              className="btn"
+              disabled={job.busy}
+              onClick={() => job.start(() => api.rebuildIndex(index.model_id, index.columns))}
+            >
+              {job.busy ? "Rebuilding" : "Rebuild index"}
+            </button>
+            {job.status && <span className="text-dim ml-2">{job.status}</span>}
+          </div>
+        )}
+        {model && !RECORDED && <Lookup index={index} model={model} />}
         <div>
           <h3>History</h3>
           {index.history.length === 0 ? (
