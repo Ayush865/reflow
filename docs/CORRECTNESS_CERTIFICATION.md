@@ -23,7 +23,7 @@ It does not read:
 - any key index.
 
 The change is used for two things only: the source model, and the last changed day, which feeds the
-horizon. The horizon is the latest day present in any daily table, or the changed day if later. The
+horizon. The horizon is the latest day present in any daily table connected to the changed one, or the changed day if later. The
 oracle takes this from the data, not from the plan.
 
 ## Comparison semantics

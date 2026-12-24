@@ -88,10 +88,11 @@ class Oracle:
         table = self._registry.models[model_id].table_identifier
         return self._spark.table(f"{self._base}.{table}")
 
-    def _horizon(self, changed_until: date | None) -> date:
+    def _horizon(self, source_model: str, changed_until: date | None) -> date:
         """Taken from the data itself, not from the plan."""
         days = [changed_until] if changed_until else []
-        for model in self._registry.models.values():
+        for model_id in sorted(self._registry.dag.related(source_model)):
+            model = self._registry.models[model_id]
             if model.partition_type is Grain.DAY and model.enabled:
                 column = model.partition_column
                 row = self._spark.sql(
@@ -102,7 +103,7 @@ class Oracle:
         return max(days)
 
     def build(self, source_model: str, changed_until: date | None) -> dict[str, DataFrame]:
-        horizon = self._horizon(changed_until)
+        horizon = self._horizon(source_model, changed_until)
         built = {}
         for model in self.scope(source_model):
             frame = apply_transform(

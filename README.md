@@ -76,6 +76,20 @@ Transform code is part of the images, so run `make up` again after changing it.
 
 The online version replays saved answers of the real API, because Vercel cannot run Spark. To renew it, run the demos on a fresh stack, then `python3 scripts/record.py > frontend/recording/recording.json` and `vercel deploy --prod`.
 
+## Add your own tables
+
+Put three files in a folder: `tables.yaml` (tables and how a change spreads between them), `steps.py` (one function per table) and a CSV file per source. [`examples/lemonade`](examples/lemonade) is a small complete example to copy.
+
+```bash
+make add-tables FROM=examples/lemonade
+```
+
+Edit the CSV file and run it again to correct the source; it prints which days changed. Then describe that change under New change in the UI. `make show TABLE=stand.monthly_total` prints the rows of a published table.
+
+New days after the end of the data are late-arriving data. Give the range from the first day after the old end, including days without rows; otherwise certification fails, because rolling windows have output on those days too.
+
+[`site/start-here.html`](site/start-here.html) is a guide for beginners built on this example.
+
 ## Documentation
 
 - [Impact semantics](docs/IMPACT_SEMANTICS.md): the rules, with worked examples

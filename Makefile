@@ -3,7 +3,7 @@ CLI := docker compose exec -T api reflow
 
 .DEFAULT_GOAL := help
 .PHONY: help up down destroy health migrate logs seed reset demo-a demo-b demo-c demo-stale demo-fault \
-        lint typecheck test test-integration test-frontend e2e check
+        add-tables show lint typecheck test test-integration test-frontend e2e check
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -38,6 +38,13 @@ seed: ## Create the demo data (fails if data exists)
 
 reset: ## DROP the demo tables and create them again
 	$(CLI) demo seed --reset
+
+add-tables: ## Add your own tables, for example: make add-tables FROM=examples/lemonade
+	scripts/add-tables.sh $(FROM)
+
+show: ## Print a table, for example: make show TABLE=gold.monthly_region_revenue [DAY=2026-11-01]
+	@docker compose run --rm -T --no-deps -e REFLOW_SPARK_DRIVER_MEMORY=1g worker \
+		python - $(TABLE) $(DAY) < scripts/show_table.py 2> >(grep '^Problem:' >&2)
 
 demo-a: ## Customer moves region: join-aware impact, certified, published
 	scripts/demo.sh a

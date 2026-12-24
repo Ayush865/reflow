@@ -1,0 +1,92 @@
+# Three reports about a lemonade stand, and how each one is made from the table before it.
+version: 1
+models:
+  # The notebook. You type it in yourself, so it is a source. Its rows are in sales.csv.
+  - model_id: stand.sales
+    description: The notebook. One line for each drink sold on a day.
+    layer: stand
+    kind: source
+    output_table: lakehouse.stand.sales
+    partition_type: date
+    partition_column: day
+    primary_key: [day, drink]
+    columns:
+      - {name: day, type: date}
+      - {name: drink, type: string}
+      - {name: cups, type: int}
+      - {name: price, type: "decimal(6,2)"}
+
+  # A report. Its recipe is the function daily_total in steps.py.
+  - model_id: stand.daily_total
+    description: Cups and money for one day.
+    layer: stand
+    logic_versions: {1: "reflow_demo.transforms.lemonade:daily_total"}
+    output_table: lakehouse.stand.daily_total
+    partition_type: date
+    partition_column: day
+    primary_key: [day]
+    columns:
+      - {name: day, type: date}
+      - {name: cups, type: bigint}
+      - {name: money, type: "decimal(12,2)"}
+    dependencies:
+      - model_id: stand.sales          # the arrow: sales → daily_total
+        contract:
+          contract_id: sales_to_daily_total
+          version: 1
+          effective_at: 2026-12-24
+          rule: {type: SAME_PARTITION} # a wrong day breaks the same day
+    validation:
+      - {type: not_null, columns: [day, cups, money]}
+      - {type: unique, columns: [day]}
+    comparison_metrics: &totals
+      - {name: cups, expression: sum(cups)}
+      - {name: money, expression: sum(money)}
+
+  - model_id: stand.last_7_days
+    description: Cups and money for a day and the six days before it.
+    layer: stand
+    logic_versions: {1: "reflow_demo.transforms.lemonade:last_7_days"}
+    output_table: lakehouse.stand.last_7_days
+    partition_type: date
+    partition_column: day
+    primary_key: [day]
+    columns:
+      - {name: day, type: date}
+      - {name: cups, type: bigint}
+      - {name: money, type: "decimal(12,2)"}
+    dependencies:
+      - model_id: stand.daily_total
+        contract:
+          contract_id: daily_total_to_last_7_days
+          version: 1
+          effective_at: 2026-12-24
+          rule: {type: ROLLING_WINDOW, window_days: 7} # a wrong day breaks that day and the next 6
+    validation:
+      - {type: not_null, columns: [day, cups, money]}
+      - {type: unique, columns: [day]}
+    comparison_metrics: *totals
+
+  - model_id: stand.monthly_total
+    description: Cups and money for one month.
+    layer: stand
+    logic_versions: {1: "reflow_demo.transforms.lemonade:monthly_total"}
+    output_table: lakehouse.stand.monthly_total
+    partition_type: month
+    partition_column: month
+    primary_key: [month]
+    columns:
+      - {name: month, type: date}
+      - {name: cups, type: bigint}
+      - {name: money, type: "decimal(12,2)"}
+    dependencies:
+      - model_id: stand.daily_total
+        contract:
+          contract_id: daily_total_to_monthly_total
+          version: 1
+          effective_at: 2026-12-24
+          rule: {type: CALENDAR_BUCKET, bucket: month} # a wrong day breaks its month
+    validation:
+      - {type: not_null, columns: [month, cups, money]}
+      - {type: unique, columns: [month]}
+    comparison_metrics: *totals

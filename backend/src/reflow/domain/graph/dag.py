@@ -63,3 +63,15 @@ class Dag:
                     seen.add(down)
                     stack.append(down)
         return seen
+
+    def related(self, node: str) -> set[str]:
+        """The whole lineage of `node`: everything connected to it, in either direction."""
+        seen = {node}
+        stack = [node]
+        while stack:
+            current = stack.pop()
+            for other in (*self._up[current], *self._down[current]):
+                if other not in seen:
+                    seen.add(other)
+                    stack.append(other)
+        return seen

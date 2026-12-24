@@ -160,10 +160,12 @@ def analyze_impact(
     if missing:
         raise PlanningError(f"No partition metadata was supplied for {', '.join(missing)}.")
 
-    data_until = _horizon(registry, {m: known[m] for m in enabled}, PartitionSet(Grain.NONE))
+    # Days in unrelated tables say nothing about which days this lineage has.
+    lineage = {m: known[m] for m in enabled & registry.dag.related(source.model_id)}
+    data_until = _horizon(lineage, PartitionSet(Grain.NONE))
     everything = _possible_outputs(source, known, {}, data_until)
     root = _root_scope(change, source, everything, resolve_index)
-    horizon = _horizon(registry, {m: known[m] for m in enabled}, root.partitions)
+    horizon = _horizon(lineage, root.partitions)
     warnings = list(filter(None, [root.warning]))
     if change.effective_from and change.change_type in KEY_CHANGES:
         warnings.append(
@@ -355,7 +357,7 @@ def _root_impact(source: ModelSpec, root: _Root, known: Mapping[str, PartitionSe
     )
 
 
-def _horizon(registry: Registry, known: Mapping[str, PartitionSet], root: PartitionSet) -> date:
+def _horizon(known: Mapping[str, PartitionSet], root: PartitionSet) -> date:
     """Latest business date for which any data exists, or is being corrected."""
     days = [p.last for m, p in known.items() if p and p.grain is Grain.DAY]
     if root and root.grain is not Grain.NONE:

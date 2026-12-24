@@ -493,3 +493,17 @@ def test_hundred_models_with_many_paths_stay_bounded():
 def test_registry_identity_is_recorded(analyze, registry):
     a = analyze(partition_fix(), registry=replace(registry, fingerprint="edited"))
     assert a.registry_fingerprint == "edited"
+
+
+def test_dates_in_unrelated_tables_do_not_move_the_horizon(registry, known, index):
+    """Another lineage may reach further. Its days do not exist for this one."""
+    other = parse_manifest({"version": 1, "models": [model("stand.sales")]}, "test")
+    both = build_registry([*registry.models.values(), *other], ("reflow_demo.transforms.",))
+    later = PartitionSet.from_range(Grain.DAY, "2026-12-01", "2026-12-24")
+
+    def plan(reg, tables):
+        return analyze_impact(partition_fix(start="2026-11-28"), reg, tables, index, "h1")
+
+    alone, beside = plan(registry, known), plan(both, {**known, "stand.sales": later})
+    assert beside.horizon == alone.horizon == date(2026, 11, 30)
+    assert writes(beside) == writes(alone)

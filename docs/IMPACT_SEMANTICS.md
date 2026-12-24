@@ -13,7 +13,7 @@ is a bug.
 | Write set | Contract partitions that can exist today. Each is replaced **completely** |
 | Deferred set | Contract partitions past the data horizon. No output exists there yet, so nothing on disk is wrong. Reported, never silently dropped |
 | Read set | Input partitions needed to recompute the write set. Usually larger than the write set |
-| Data horizon | The latest day present in any registered daily table at the base catalog hash, or the last changed day if later |
+| Data horizon | The latest day present in any daily table of the same lineage at the base catalog hash. Tables not connected to the changed one do not count, or the last changed day if later |
 
 All ranges are **inclusive at both ends**. A day partition is a calendar date with no timezone
 conversion: the business date is decided once, upstream, when the event is written. Buckets are

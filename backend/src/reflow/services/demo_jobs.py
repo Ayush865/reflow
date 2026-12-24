@@ -72,7 +72,8 @@ class DemoJobs:
         o = DemoOptions(**raw)
         registry = self._services.registry()
         head = self._services.nessie.head(self._services.settings.production_branch)
-        facts = self._services.metadata.facts(head, registry.models.values())
+        models = self._demo_models(registry)
+        facts = self._services.metadata.facts(head, models)
         existing = [m for m, f in facts.items() if f.version.snapshot_id is not None]
         if existing and not reset:
             raise ConflictError(
@@ -86,18 +87,22 @@ class DemoJobs:
             ).all()
             if active:
                 raise ConflictError(f"Finish or reject these runs first: {', '.join(active)}.")
-            s.execute(update(ModelRow).values(logic_timeline=None))
+            ids = [m.model_id for m in models]
+            s.execute(
+                update(ModelRow).where(ModelRow.model_id.in_(ids)).values(logic_timeline=None)
+            )
         registry = self._services.sync_registry()
-        for namespace in sorted({m.table_identifier.split(".")[0] for m in registry.ordered()}):
+        for namespace in sorted({m.table_identifier.split(".")[0] for m in models}):
             self._spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {self._catalog}.{namespace}")
         self._create(registry, "silver.customers", customers(self._spark, o))
         self._create(registry, "bronze.orders_raw", raw_events(self._spark, o))
-        for model in registry.ordered():
+        for model in models:
             if model.kind is ModelKind.TRANSFORM:
                 self._create(registry, model.model_id, self._build(registry, model, o))
         indexes = [
             build_index(self._services, self._spark, {"model_id": m, "columns": list(c)})
             for m, c in required_indexes(registry)
+            if registry.models[m] in models
         ]
         return {
             "start": str(o.start),
@@ -107,10 +112,19 @@ class DemoJobs:
             "customer_dates": [str(d) for d in o.guided_dates],
             "rows": {
                 m.model_id: self._spark.table(f"{self._catalog}.{m.table_identifier}").count()
-                for m in registry.ordered()
+                for m in models
             },
             "indexes": [i["index_id"] for i in indexes],
         }
+
+    @staticmethod
+    def _demo_models(registry: Registry) -> list[ModelSpec]:
+        """Everything made from the generated sources only. Tables that users added are theirs."""
+        mine = {"bronze.orders_raw", "silver.customers"}
+        for model in registry.ordered():
+            if model.dependencies and all(d.model_id in mine for d in model.dependencies):
+                mine.add(model.model_id)
+        return [m for m in registry.ordered() if m.model_id in mine]
 
     def _create(self, registry: Registry, model_id: str, frame: DataFrame) -> None:
         model = registry.models[model_id]
