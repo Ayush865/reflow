@@ -1,0 +1,929 @@
+{
+    "run_id": "run_1eedb9101ab14938",
+    "schema_version": 1,
+    "body": {
+        "plan": {
+            "mode": "NORMAL",
+            "horizon": "2026-11-30",
+            "plan_id": "plan_132ec182f2ca43f5",
+            "warnings": [],
+            "confidence": "EXACT_WITHIN_CONTRACT",
+            "root_scope": "1 changed key(s) in an unpartitioned table",
+            "fingerprint": "80ea36724c05c147d5576d652286f937a1050a7ad142158eb626406ec5f8b7a0",
+            "registry_fingerprint": "000673db3e8fd78d41aca919b13ef6948cd7dfd912493a4bfe4bd71d35942095"
+        },
+        "logic": {
+            "silver.orders": {
+                "default": 1,
+                "overrides": []
+            },
+            "gold.customer_revenue_30d": {
+                "default": 1,
+                "overrides": []
+            },
+            "gold.daily_customer_revenue": {
+                "default": 1,
+                "overrides": []
+            },
+            "gold.monthly_region_revenue": {
+                "default": 1,
+                "overrides": []
+            }
+        },
+        "tasks": [
+            {
+                "state": "SUCCEEDED",
+                "metrics": {
+                    "seconds": 0.982,
+                    "snapshot_id": "8473514046405810342",
+                    "rows_written": 2765,
+                    "bytes_scanned": 85210,
+                    "bytes_written": 34751,
+                    "files_scanned": 7,
+                    "files_written": 3,
+                    "rows_replaced": 2765,
+                    "bytes_replaced": 34752,
+                    "files_replaced": 3
+                },
+                "task_id": "run_1eedb9101ab14938_t0001",
+                "attempts": 1,
+                "model_id": "gold.daily_customer_revenue",
+                "partitions": {
+                    "count": 3,
+                    "grain": "date",
+                    "ranges": [
+                        [
+                            "2026-10-01",
+                            "2026-10-01"
+                        ],
+                        [
+                            "2026-10-05",
+                            "2026-10-05"
+                        ],
+                        [
+                            "2026-10-20",
+                            "2026-10-20"
+                        ]
+                    ]
+                },
+                "commit_hash": "de5852a589b3a2325b5dc96ea449c52eae4ff24b24c2798c3f1dcc96b2221e5a",
+                "input_snapshots": {
+                    "silver.orders": "6479092247780709790",
+                    "silver.customers": "3511059883195152656"
+                }
+            },
+            {
+                "state": "SUCCEEDED",
+                "metrics": {
+                    "seconds": 1.898,
+                    "snapshot_id": "1321617128938705218",
+                    "rows_written": 154695,
+                    "bytes_scanned": 694982,
+                    "bytes_written": 1897701,
+                    "files_scanned": 60,
+                    "files_written": 31,
+                    "rows_replaced": 154695,
+                    "bytes_replaced": 1897708,
+                    "files_replaced": 31
+                },
+                "task_id": "run_1eedb9101ab14938_t0002",
+                "attempts": 1,
+                "model_id": "gold.customer_revenue_30d",
+                "partitions": {
+                    "count": 31,
+                    "grain": "date",
+                    "ranges": [
+                        [
+                            "2026-10-01",
+                            "2026-10-31"
+                        ]
+                    ]
+                },
+                "commit_hash": "c7d07de13d488f72d51f52f332b9698d025186864444ab3cb25b174cefe0e569",
+                "input_snapshots": {
+                    "gold.daily_customer_revenue": "8473514046405810342"
+                }
+            },
+            {
+                "state": "SUCCEEDED",
+                "metrics": {
+                    "seconds": 1.65,
+                    "snapshot_id": "252210796341684306",
+                    "rows_written": 89771,
+                    "bytes_scanned": 542677,
+                    "bytes_written": 1102940,
+                    "files_scanned": 47,
+                    "files_written": 18,
+                    "rows_replaced": 89771,
+                    "bytes_replaced": 1102802,
+                    "files_replaced": 18
+                },
+                "task_id": "run_1eedb9101ab14938_t0003",
+                "attempts": 1,
+                "model_id": "gold.customer_revenue_30d",
+                "partitions": {
+                    "count": 18,
+                    "grain": "date",
+                    "ranges": [
+                        [
+                            "2026-11-01",
+                            "2026-11-18"
+                        ]
+                    ]
+                },
+                "commit_hash": "6f5b45a827ac203fe94747939f625ec9cd703779b0402296c21030c3151e0248",
+                "input_snapshots": {
+                    "gold.daily_customer_revenue": "8473514046405810342"
+                }
+            },
+            {
+                "state": "SUCCEEDED",
+                "metrics": {
+                    "seconds": 0.675,
+                    "snapshot_id": "5566792221819843878",
+                    "rows_written": 5,
+                    "bytes_scanned": 358390,
+                    "bytes_written": 2096,
+                    "files_scanned": 31,
+                    "files_written": 1,
+                    "rows_replaced": 5,
+                    "bytes_replaced": 2096,
+                    "files_replaced": 1
+                },
+                "task_id": "run_1eedb9101ab14938_t0004",
+                "attempts": 1,
+                "model_id": "gold.monthly_region_revenue",
+                "partitions": {
+                    "count": 1,
+                    "grain": "month",
+                    "ranges": [
+                        [
+                            "2026-10-01",
+                            "2026-10-01"
+                        ]
+                    ]
+                },
+                "commit_hash": "523a7e752c9b3011a47b9ea58d659aceb8f107621c81a4e5f92a04e1f07dfc4b",
+                "input_snapshots": {
+                    "gold.daily_customer_revenue": "8473514046405810342"
+                }
+            }
+        ],
+        "change": {
+            "reason": "Customer C101 was recorded in Bengaluru but is in Kolkata.",
+            "metadata": {
+                "notes": null,
+                "ticket": null,
+                "source_system": null
+            },
+            "change_id": "chg_394306df92c84ede",
+            "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+            "changed_keys": [
+                {
+                    "customer_id": "C101"
+                }
+            ],
+            "effective_to": null,
+            "requested_by": "local-user",
+            "source_model": "silver.customers",
+            "effective_from": null,
+            "scope_override": null,
+            "changed_columns": [
+                "region"
+            ],
+            "changed_partitions": null,
+            "source_snapshot_id": null,
+            "target_logic_version": null
+        },
+        "checks": [
+            {
+                "passed": true,
+                "summary": "Only planned tables changed on the candidate branch: 3.",
+                "category": "certification",
+                "check_id": "only_planned_tables_changed",
+                "expected": "The catalog diff between base and candidate lists planned tables only.",
+                "measured": {
+                    "changed": [
+                        "gold.customer_revenue_30d",
+                        "gold.daily_customer_revenue",
+                        "gold.monthly_region_revenue"
+                    ],
+                    "planned": [
+                        "gold.customer_revenue_30d",
+                        "gold.daily_customer_revenue",
+                        "gold.monthly_region_revenue"
+                    ]
+                },
+                "model_id": "*",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "88 other partition(s) still use the same 88 data file(s).",
+                "category": "certification",
+                "check_id": "untouched_partitions_unchanged",
+                "expected": "Partitions outside the plan keep exactly the data files production has.",
+                "measured": {
+                    "files": 88,
+                    "changed": [],
+                    "untouched_partitions": 88
+                },
+                "model_id": "gold.daily_customer_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "8 columns match the registered schema.",
+                "category": "quality",
+                "check_id": "schema_compatible",
+                "expected": "Candidate columns match the manifest and none of production's was dropped.",
+                "measured": {
+                    "candidate": {
+                        "region": "string",
+                        "refunded": "decimal(22, 2)",
+                        "customer_id": "string",
+                        "metric_date": "date",
+                        "net_revenue": "decimal(24, 2)",
+                        "paid_orders": "long",
+                        "gross_revenue": "decimal(22, 2)",
+                        "processing_fee": "decimal(22, 2)"
+                    }
+                },
+                "model_id": "gold.daily_customer_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "0 null value(s).",
+                "category": "quality",
+                "check_id": "not_null",
+                "expected": "No nulls in customer_id, region, metric_date, net_revenue.",
+                "measured": {
+                    "nulls": {
+                        "region": 0,
+                        "customer_id": 0,
+                        "metric_date": 0,
+                        "net_revenue": 0
+                    }
+                },
+                "model_id": "gold.daily_customer_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "0 duplicated key(s).",
+                "category": "quality",
+                "check_id": "unique",
+                "expected": "One row per (customer_id, region, metric_date).",
+                "measured": {
+                    "duplicated_keys": 0
+                },
+                "model_id": "gold.daily_customer_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "3 of 3 partitions have rows.",
+                "category": "quality",
+                "check_id": "partition_completeness",
+                "expected": "Every rewritten partition has rows.",
+                "measured": {
+                    "empty": []
+                },
+                "model_id": "gold.daily_customer_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "0 partition(s) dropped too far.",
+                "category": "quality",
+                "check_id": "row_count_drop",
+                "expected": "No partition loses more than 20% of its rows.",
+                "measured": {
+                    "drop_pct": {}
+                },
+                "model_id": "gold.daily_customer_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "0 row(s) violate it.",
+                "category": "quality",
+                "check_id": "net_revenue_adds_up",
+                "expected": "Every row satisfies: net_revenue = gross_revenue - refunded - processing_fee",
+                "measured": {
+                    "violations": 0
+                },
+                "model_id": "gold.daily_customer_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "42 other partition(s) still use the same 42 data file(s).",
+                "category": "certification",
+                "check_id": "untouched_partitions_unchanged",
+                "expected": "Partitions outside the plan keep exactly the data files production has.",
+                "measured": {
+                    "files": 42,
+                    "changed": [],
+                    "untouched_partitions": 42
+                },
+                "model_id": "gold.customer_revenue_30d",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "7 columns match the registered schema.",
+                "category": "quality",
+                "check_id": "schema_compatible",
+                "expected": "Candidate columns match the manifest and none of production's was dropped.",
+                "measured": {
+                    "candidate": {
+                        "region": "string",
+                        "refunded": "decimal(32, 2)",
+                        "active_days": "long",
+                        "customer_id": "string",
+                        "metric_date": "date",
+                        "net_revenue": "decimal(34, 2)",
+                        "gross_revenue": "decimal(32, 2)"
+                    }
+                },
+                "model_id": "gold.customer_revenue_30d",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "0 null value(s).",
+                "category": "quality",
+                "check_id": "not_null",
+                "expected": "No nulls in customer_id, region, metric_date, net_revenue.",
+                "measured": {
+                    "nulls": {
+                        "region": 0,
+                        "customer_id": 0,
+                        "metric_date": 0,
+                        "net_revenue": 0
+                    }
+                },
+                "model_id": "gold.customer_revenue_30d",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "0 duplicated key(s).",
+                "category": "quality",
+                "check_id": "unique",
+                "expected": "One row per (customer_id, region, metric_date).",
+                "measured": {
+                    "duplicated_keys": 0
+                },
+                "model_id": "gold.customer_revenue_30d",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "49 of 49 partitions have rows.",
+                "category": "quality",
+                "check_id": "partition_completeness",
+                "expected": "Every rewritten partition has rows.",
+                "measured": {
+                    "empty": []
+                },
+                "model_id": "gold.customer_revenue_30d",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "0 partition(s) dropped too far.",
+                "category": "quality",
+                "check_id": "row_count_drop",
+                "expected": "No partition loses more than 20% of its rows.",
+                "measured": {
+                    "drop_pct": {}
+                },
+                "model_id": "gold.customer_revenue_30d",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "0 row(s) violate it.",
+                "category": "quality",
+                "check_id": "active_days_fit_the_window",
+                "expected": "Every row satisfies: active_days BETWEEN 1 AND 30",
+                "measured": {
+                    "violations": 0
+                },
+                "model_id": "gold.customer_revenue_30d",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "2 other partition(s) still use the same 2 data file(s).",
+                "category": "certification",
+                "check_id": "untouched_partitions_unchanged",
+                "expected": "Partitions outside the plan keep exactly the data files production has.",
+                "measured": {
+                    "files": 2,
+                    "changed": [],
+                    "untouched_partitions": 2
+                },
+                "model_id": "gold.monthly_region_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "6 columns match the registered schema.",
+                "category": "quality",
+                "check_id": "schema_compatible",
+                "expected": "Candidate columns match the manifest and none of production's was dropped.",
+                "measured": {
+                    "candidate": {
+                        "region": "string",
+                        "refunded": "decimal(32, 2)",
+                        "customers": "long",
+                        "month_start": "date",
+                        "net_revenue": "decimal(34, 2)",
+                        "gross_revenue": "decimal(32, 2)"
+                    }
+                },
+                "model_id": "gold.monthly_region_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "0 null value(s).",
+                "category": "quality",
+                "check_id": "not_null",
+                "expected": "No nulls in region, month_start, net_revenue.",
+                "measured": {
+                    "nulls": {
+                        "region": 0,
+                        "month_start": 0,
+                        "net_revenue": 0
+                    }
+                },
+                "model_id": "gold.monthly_region_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "0 duplicated key(s).",
+                "category": "quality",
+                "check_id": "unique",
+                "expected": "One row per (region, month_start).",
+                "measured": {
+                    "duplicated_keys": 0
+                },
+                "model_id": "gold.monthly_region_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "1 of 1 partitions have rows.",
+                "category": "quality",
+                "check_id": "partition_completeness",
+                "expected": "Every rewritten partition has rows.",
+                "measured": {
+                    "empty": []
+                },
+                "model_id": "gold.monthly_region_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "All 3 rewritten partition(s) equal the reference, row for row.",
+                "category": "certification",
+                "check_id": "rewritten_partitions_match_reference",
+                "expected": "Every rewritten partition equals an independent full recomputation.",
+                "measured": {
+                    "differences": [],
+                    "candidate_rows": 83966,
+                    "reference_rows": 83966,
+                    "candidate_digest": "xxhash64-sum:1268658024513199623086",
+                    "reference_digest": "xxhash64-sum:1268658024513199623086",
+                    "partitions_compared": 91
+                },
+                "model_id": "gold.daily_customer_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "Every partition left alone already equals the reference.",
+                "category": "certification",
+                "check_id": "no_affected_partition_was_missed",
+                "expected": "Partitions outside the plan equal the reference, so none needed rebuilding. A failure means the plan missed one, or production has an older uncorrected problem there.",
+                "measured": {
+                    "differences": [],
+                    "candidate_rows": 83966,
+                    "reference_rows": 83966,
+                    "candidate_digest": "xxhash64-sum:1268658024513199623086",
+                    "reference_digest": "xxhash64-sum:1268658024513199623086",
+                    "partitions_compared": 91
+                },
+                "model_id": "gold.daily_customer_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "All 49 rewritten partition(s) equal the reference, row for row.",
+                "category": "certification",
+                "check_id": "rewritten_partitions_match_reference",
+                "expected": "Every rewritten partition equals an independent full recomputation.",
+                "measured": {
+                    "differences": [],
+                    "candidate_rows": 432352,
+                    "reference_rows": 432352,
+                    "candidate_digest": "xxhash64-sum:-72733161709184657845",
+                    "reference_digest": "xxhash64-sum:-72733161709184657845",
+                    "partitions_compared": 91
+                },
+                "model_id": "gold.customer_revenue_30d",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "Every partition left alone already equals the reference.",
+                "category": "certification",
+                "check_id": "no_affected_partition_was_missed",
+                "expected": "Partitions outside the plan equal the reference, so none needed rebuilding. A failure means the plan missed one, or production has an older uncorrected problem there.",
+                "measured": {
+                    "differences": [],
+                    "candidate_rows": 432352,
+                    "reference_rows": 432352,
+                    "candidate_digest": "xxhash64-sum:-72733161709184657845",
+                    "reference_digest": "xxhash64-sum:-72733161709184657845",
+                    "partitions_compared": 91
+                },
+                "model_id": "gold.customer_revenue_30d",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "All 1 rewritten partition(s) equal the reference, row for row.",
+                "category": "certification",
+                "check_id": "rewritten_partitions_match_reference",
+                "expected": "Every rewritten partition equals an independent full recomputation.",
+                "measured": {
+                    "differences": [],
+                    "candidate_rows": 15,
+                    "reference_rows": 15,
+                    "candidate_digest": "xxhash64-sum:-21489600690409409820",
+                    "reference_digest": "xxhash64-sum:-21489600690409409820",
+                    "partitions_compared": 3
+                },
+                "model_id": "gold.monthly_region_revenue",
+                "severity": "BLOCKER"
+            },
+            {
+                "passed": true,
+                "summary": "Every partition left alone already equals the reference.",
+                "category": "certification",
+                "check_id": "no_affected_partition_was_missed",
+                "expected": "Partitions outside the plan equal the reference, so none needed rebuilding. A failure means the plan missed one, or production has an older uncorrected problem there.",
+                "measured": {
+                    "differences": [],
+                    "candidate_rows": 15,
+                    "reference_rows": 15,
+                    "candidate_digest": "xxhash64-sum:-21489600690409409820",
+                    "reference_digest": "xxhash64-sum:-21489600690409409820",
+                    "partitions_compared": 3
+                },
+                "model_id": "gold.monthly_region_revenue",
+                "severity": "BLOCKER"
+            }
+        ],
+        "models": [
+            {
+                "deferred": {
+                    "count": 0,
+                    "grain": "unpartitioned",
+                    "ranges": []
+                },
+                "model_id": "silver.customers",
+                "read_set": [],
+                "strategy": null,
+                "contracts": [],
+                "rationale": null,
+                "rewritten": {
+                    "count": 0,
+                    "grain": "unpartitioned",
+                    "ranges": []
+                },
+                "write_set": {
+                    "count": 0,
+                    "grain": "unpartitioned",
+                    "ranges": []
+                }
+            },
+            {
+                "deferred": {
+                    "count": 0,
+                    "grain": "date",
+                    "ranges": []
+                },
+                "model_id": "gold.daily_customer_revenue",
+                "read_set": [
+                    {
+                        "model_id": "silver.orders",
+                        "partitions": {
+                            "count": 3,
+                            "grain": "date",
+                            "ranges": [
+                                [
+                                    "2026-10-01",
+                                    "2026-10-01"
+                                ],
+                                [
+                                    "2026-10-05",
+                                    "2026-10-05"
+                                ],
+                                [
+                                    "2026-10-20",
+                                    "2026-10-20"
+                                ]
+                            ]
+                        }
+                    },
+                    {
+                        "model_id": "silver.customers",
+                        "partitions": {
+                            "count": 1,
+                            "grain": "unpartitioned",
+                            "ranges": [
+                                [
+                                    "*",
+                                    "*"
+                                ]
+                            ]
+                        }
+                    }
+                ],
+                "strategy": "SELECTIVE_PARTITION_RECOMPUTE",
+                "contracts": [
+                    {
+                        "rule": "KEY_FILTERED_JOIN_THEN_PARTITION",
+                        "exact": true,
+                        "version": 1,
+                        "contract_id": "customers_to_daily_revenue"
+                    }
+                ],
+                "rationale": "Narrowest valid strategy and the cheapest estimate (1.9s).",
+                "rewritten": {
+                    "count": 3,
+                    "grain": "date",
+                    "ranges": [
+                        [
+                            "2026-10-01",
+                            "2026-10-01"
+                        ],
+                        [
+                            "2026-10-05",
+                            "2026-10-05"
+                        ],
+                        [
+                            "2026-10-20",
+                            "2026-10-20"
+                        ]
+                    ]
+                },
+                "write_set": {
+                    "count": 3,
+                    "grain": "date",
+                    "ranges": [
+                        [
+                            "2026-10-01",
+                            "2026-10-01"
+                        ],
+                        [
+                            "2026-10-05",
+                            "2026-10-05"
+                        ],
+                        [
+                            "2026-10-20",
+                            "2026-10-20"
+                        ]
+                    ]
+                }
+            },
+            {
+                "deferred": {
+                    "count": 0,
+                    "grain": "date",
+                    "ranges": []
+                },
+                "model_id": "gold.customer_revenue_30d",
+                "read_set": [
+                    {
+                        "model_id": "gold.daily_customer_revenue",
+                        "partitions": {
+                            "count": 78,
+                            "grain": "date",
+                            "ranges": [
+                                [
+                                    "2026-09-02",
+                                    "2026-11-18"
+                                ]
+                            ]
+                        }
+                    }
+                ],
+                "strategy": "SELECTIVE_PARTITION_RECOMPUTE",
+                "contracts": [
+                    {
+                        "rule": "ROLLING_WINDOW",
+                        "exact": true,
+                        "version": 1,
+                        "contract_id": "daily_revenue_to_30d"
+                    }
+                ],
+                "rationale": "Narrowest valid strategy and the cheapest estimate (4.4s).",
+                "rewritten": {
+                    "count": 49,
+                    "grain": "date",
+                    "ranges": [
+                        [
+                            "2026-10-01",
+                            "2026-11-18"
+                        ]
+                    ]
+                },
+                "write_set": {
+                    "count": 49,
+                    "grain": "date",
+                    "ranges": [
+                        [
+                            "2026-10-01",
+                            "2026-11-18"
+                        ]
+                    ]
+                }
+            },
+            {
+                "deferred": {
+                    "count": 0,
+                    "grain": "month",
+                    "ranges": []
+                },
+                "model_id": "gold.monthly_region_revenue",
+                "read_set": [
+                    {
+                        "model_id": "gold.daily_customer_revenue",
+                        "partitions": {
+                            "count": 31,
+                            "grain": "date",
+                            "ranges": [
+                                [
+                                    "2026-10-01",
+                                    "2026-10-31"
+                                ]
+                            ]
+                        }
+                    }
+                ],
+                "strategy": "SELECTIVE_PARTITION_RECOMPUTE",
+                "contracts": [
+                    {
+                        "rule": "CALENDAR_BUCKET",
+                        "exact": true,
+                        "version": 1,
+                        "contract_id": "daily_revenue_to_monthly_region"
+                    }
+                ],
+                "rationale": "Narrowest valid strategy and the cheapest estimate (0.8s).",
+                "rewritten": {
+                    "count": 1,
+                    "grain": "month",
+                    "ranges": [
+                        [
+                            "2026-10-01",
+                            "2026-10-01"
+                        ]
+                    ]
+                },
+                "write_set": {
+                    "count": 1,
+                    "grain": "month",
+                    "ranges": [
+                        [
+                            "2026-10-01",
+                            "2026-10-01"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "run_id": "run_1eedb9101ab14938",
+        "schema": "reflow.correctness-certificate",
+        "catalog": {
+            "base_hash": "a1fe354547bf62e57979b491fe24ad6d0271d363a387146957358c07f9ddbee8",
+            "published_at": "2026-12-24T10:22:23.041584+00:00",
+            "candidate_hash": "523a7e752c9b3011a47b9ea58d659aceb8f107621c81a4e5f92a04e1f07dfc4b",
+            "published_hash": "523a7e752c9b3011a47b9ea58d659aceb8f107621c81a4e5f92a04e1f07dfc4b",
+            "candidate_branch": "reflow/run_1eedb9101ab14938"
+        },
+        "history": [
+            {
+                "at": "2026-12-24T10:22:05.050039+00:00",
+                "actor": "cli",
+                "event": "run.created"
+            },
+            {
+                "at": "2026-12-24T10:22:05.050041+00:00",
+                "actor": "system",
+                "event": "run.planned"
+            },
+            {
+                "at": "2026-12-24T10:22:05.050041+00:00",
+                "actor": "cli",
+                "event": "run.approved"
+            },
+            {
+                "at": "2026-12-24T10:22:05.050042+00:00",
+                "actor": "system",
+                "event": "run.queued"
+            },
+            {
+                "at": "2026-12-24T10:22:05.963429+00:00",
+                "actor": "system",
+                "event": "run.running"
+            },
+            {
+                "at": "2026-12-24T10:22:11.366787+00:00",
+                "actor": "system",
+                "event": "run.validating"
+            },
+            {
+                "at": "2026-12-24T10:22:22.294072+00:00",
+                "actor": "system",
+                "event": "run.ready_to_publish"
+            },
+            {
+                "at": "2026-12-24T10:22:23.042671+00:00",
+                "actor": "cli",
+                "event": "run.published"
+            }
+        ],
+        "outcome": "PUBLISHED",
+        "certified": true,
+        "key_indexes": [
+            {
+                "used": true,
+                "columns": [
+                    "customer_id"
+                ],
+                "problem": null,
+                "index_id": "idx_b321aaa9155d4478",
+                "model_id": "silver.orders",
+                "snapshot_id": "6479092247780709790"
+            }
+        ],
+        "measurements": [
+            {
+                "model_id": "gold.daily_customer_revenue",
+                "strategy": "SELECTIVE_PARTITION_RECOMPUTE",
+                "rows_written": 2765,
+                "actual_seconds": 0.982,
+                "actual_bytes_read": 85210,
+                "estimated_seconds": 1.906,
+                "actual_bytes_written": 34751,
+                "estimated_bytes_read": 85238,
+                "estimated_bytes_written": 34752
+            },
+            {
+                "model_id": "gold.customer_revenue_30d",
+                "strategy": "SELECTIVE_PARTITION_RECOMPUTE",
+                "rows_written": 244466,
+                "actual_seconds": 3.548,
+                "actual_bytes_read": 1237659,
+                "estimated_seconds": 4.449,
+                "actual_bytes_written": 3000641,
+                "estimated_bytes_read": 1238089,
+                "estimated_bytes_written": 3000510
+            },
+            {
+                "model_id": "gold.monthly_region_revenue",
+                "strategy": "SELECTIVE_PARTITION_RECOMPUTE",
+                "rows_written": 5,
+                "actual_seconds": 0.675,
+                "actual_bytes_read": 358390,
+                "estimated_seconds": 0.817,
+                "actual_bytes_written": 2096,
+                "estimated_bytes_read": 358515,
+                "estimated_bytes_written": 2096
+            }
+        ],
+        "injected_fault": null,
+        "schema_version": 1,
+        "input_snapshots": {
+            "silver.orders": "6479092247780709790",
+            "silver.customers": "3511059883195152656",
+            "bronze.orders_raw": "6026848595522070800",
+            "gold.customer_revenue_30d": "8054574315434381155",
+            "gold.daily_customer_revenue": "5418758673378271937",
+            "gold.monthly_region_revenue": "854747890661671656"
+        },
+        "reference_method": "Every transform downstream of the change was recomputed over its whole input at the base hash, without the plan or any key index, and compared with the candidate row by row across every partition. Nulls compare equal and duplicate rows are counted."
+    },
+    "content_hash": "1eccc8121f2dbee078c642387f0db060ac8bc26c8a9f7a2a0f9bd1418dbbad7f",
+    "issued_at": "2026-12-24T10:22:23.213279+00:00"
+}

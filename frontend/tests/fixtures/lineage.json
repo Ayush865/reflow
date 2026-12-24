@@ -1,0 +1,97 @@
+{
+    "nodes": [
+        {
+            "model_id": "bronze.orders_raw",
+            "layer": "bronze",
+            "kind": "source"
+        },
+        {
+            "model_id": "silver.customers",
+            "layer": "silver",
+            "kind": "source"
+        },
+        {
+            "model_id": "silver.orders",
+            "layer": "silver",
+            "kind": "transform"
+        },
+        {
+            "model_id": "gold.daily_customer_revenue",
+            "layer": "gold",
+            "kind": "transform"
+        },
+        {
+            "model_id": "gold.customer_revenue_30d",
+            "layer": "gold",
+            "kind": "transform"
+        },
+        {
+            "model_id": "gold.monthly_region_revenue",
+            "layer": "gold",
+            "kind": "transform"
+        }
+    ],
+    "edges": [
+        {
+            "upstream": "bronze.orders_raw",
+            "downstream": "silver.orders",
+            "contract_id": "raw_events_to_orders",
+            "contract_version": 1,
+            "rule": {
+                "type": "SAME_PARTITION"
+            }
+        },
+        {
+            "upstream": "silver.orders",
+            "downstream": "gold.daily_customer_revenue",
+            "contract_id": "orders_to_daily_revenue",
+            "contract_version": 1,
+            "rule": {
+                "type": "SAME_PARTITION"
+            }
+        },
+        {
+            "upstream": "silver.customers",
+            "downstream": "gold.daily_customer_revenue",
+            "contract_id": "customers_to_daily_revenue",
+            "contract_version": 1,
+            "rule": {
+                "type": "KEY_FILTERED_JOIN_THEN_PARTITION",
+                "join": {
+                    "via_model": "silver.orders",
+                    "upstream_columns": [
+                        "customer_id"
+                    ],
+                    "via_columns": [
+                        "customer_id"
+                    ]
+                },
+                "then": {
+                    "type": "SAME_PARTITION"
+                }
+            }
+        },
+        {
+            "upstream": "gold.daily_customer_revenue",
+            "downstream": "gold.customer_revenue_30d",
+            "contract_id": "daily_revenue_to_30d",
+            "contract_version": 1,
+            "rule": {
+                "type": "ROLLING_WINDOW",
+                "window_days": 30,
+                "lookback_days": null,
+                "lookahead_days": null
+            }
+        },
+        {
+            "upstream": "gold.daily_customer_revenue",
+            "downstream": "gold.monthly_region_revenue",
+            "contract_id": "daily_revenue_to_monthly_region",
+            "contract_version": 1,
+            "rule": {
+                "type": "CALENDAR_BUCKET",
+                "bucket": "month"
+            }
+        }
+    ]
+}

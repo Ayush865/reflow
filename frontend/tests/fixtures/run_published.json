@@ -1,0 +1,113 @@
+{
+    "run_id": "run_1eedb9101ab14938",
+    "plan_id": "plan_132ec182f2ca43f5",
+    "state": "PUBLISHED",
+    "branch": "reflow/run_1eedb9101ab14938",
+    "base_hash": "a1fe354547bf62e57979b491fe24ad6d0271d363a387146957358c07f9ddbee8",
+    "candidate_hash": "523a7e752c9b3011a47b9ea58d659aceb8f107621c81a4e5f92a04e1f07dfc4b",
+    "published_hash": "523a7e752c9b3011a47b9ea58d659aceb8f107621c81a4e5f92a04e1f07dfc4b",
+    "approved_by": "cli",
+    "fault": null,
+    "cancel_requested": false,
+    "error": null,
+    "created_at": "2026-12-24T10:22:05.047792Z",
+    "updated_at": "2026-12-24T10:22:23.043982Z",
+    "finished_at": "2026-12-24T10:22:23.041703Z",
+    "published_at": "2026-12-24T10:22:23.041584Z",
+    "change": {
+        "change_id": "chg_394306df92c84ede",
+        "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+        "source_model": "silver.customers",
+        "reason": "Customer C101 was recorded in Bengaluru but is in Kolkata.",
+        "source_snapshot_id": null,
+        "requested_by": "local-user",
+        "request": {
+            "reason": "Customer C101 was recorded in Bengaluru but is in Kolkata.",
+            "metadata": {
+                "notes": null,
+                "ticket": null,
+                "source_system": null
+            },
+            "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+            "changed_keys": [
+                {
+                    "customer_id": "C101"
+                }
+            ],
+            "effective_to": null,
+            "requested_by": "local-user",
+            "source_model": "silver.customers",
+            "effective_from": null,
+            "scope_override": null,
+            "changed_columns": [
+                "region"
+            ],
+            "changed_partitions": null,
+            "source_snapshot_id": null,
+            "target_logic_version": null
+        },
+        "created_at": "2026-12-24T10:21:15.058372Z"
+    },
+    "tasks": {
+        "SUCCEEDED": 4
+    },
+    "totals": {
+        "cost": null,
+        "models": 3,
+        "seconds": 7.2,
+        "currency": null,
+        "bytes_read": 1681842,
+        "bytes_written": 3037358,
+        "read_partitions": 113,
+        "write_partitions": 53,
+        "avoided_partitions": 132,
+        "rewrite_partitions": 53
+    },
+    "measurements": [
+        {
+            "run_id": "run_1eedb9101ab14938",
+            "model_id": "gold.daily_customer_revenue",
+            "strategy": "SELECTIVE_PARTITION_RECOMPUTE",
+            "estimated_seconds": 1.906,
+            "unscaled_seconds": 1.256,
+            "actual_seconds": 0.982,
+            "estimated_bytes_read": 85238,
+            "actual_bytes_read": 85210,
+            "estimated_bytes_written": 34752,
+            "actual_bytes_written": 34751,
+            "rows_written": 2765,
+            "recorded_at": "2026-12-24T10:22:11.362687Z"
+        },
+        {
+            "run_id": "run_1eedb9101ab14938",
+            "model_id": "gold.customer_revenue_30d",
+            "strategy": "SELECTIVE_PARTITION_RECOMPUTE",
+            "estimated_seconds": 4.449,
+            "unscaled_seconds": 6.335,
+            "actual_seconds": 3.548,
+            "estimated_bytes_read": 1238089,
+            "actual_bytes_read": 1237659,
+            "estimated_bytes_written": 3000510,
+            "actual_bytes_written": 3000641,
+            "rows_written": 244466,
+            "recorded_at": "2026-12-24T10:22:11.362690Z"
+        },
+        {
+            "run_id": "run_1eedb9101ab14938",
+            "model_id": "gold.monthly_region_revenue",
+            "strategy": "SELECTIVE_PARTITION_RECOMPUTE",
+            "estimated_seconds": 0.817,
+            "unscaled_seconds": 1.378,
+            "actual_seconds": 0.675,
+            "estimated_bytes_read": 358515,
+            "actual_bytes_read": 358390,
+            "estimated_bytes_written": 2096,
+            "actual_bytes_written": 2096,
+            "rows_written": 5,
+            "recorded_at": "2026-12-24T10:22:11.362690Z"
+        }
+    ],
+    "production_hash": "523a7e752c9b3011a47b9ea58d659aceb8f107621c81a4e5f92a04e1f07dfc4b",
+    "production_moved": false,
+    "gate": null
+}

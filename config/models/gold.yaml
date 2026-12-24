@@ -1,0 +1,123 @@
+version: 1
+models:
+  - model_id: gold.daily_customer_revenue
+    description: Revenue per customer and region for one order date.
+    layer: gold
+    logic_versions:
+      1: reflow_demo.transforms.daily_customer_revenue:run
+      2: reflow_demo.transforms.daily_customer_revenue:run_with_processing_fee
+    logic_change_scope: {type: ALL_HISTORY}
+    output_table: lakehouse.gold.daily_customer_revenue
+    partition_column: metric_date
+    partition_type: date
+    primary_key: [customer_id, region, metric_date]
+    columns:
+      - {name: customer_id, type: string}
+      - {name: region, type: string}
+      - {name: gross_revenue, type: "decimal(22,2)"}
+      - {name: refunded, type: "decimal(22,2)"}
+      - {name: processing_fee, type: "decimal(22,2)"}
+      - {name: net_revenue, type: "decimal(24,2)"}
+      - {name: paid_orders, type: bigint}
+      - {name: metric_date, type: date}
+    dependencies:
+      - model_id: silver.orders
+        contract:
+          contract_id: orders_to_daily_revenue
+          version: 1
+          effective_at: 2026-12-24
+          columns_used: [order_id, customer_id, order_amount, refunded_amount, status, order_date]
+          rule: {type: SAME_PARTITION}
+      - model_id: silver.customers
+        contract:
+          contract_id: customers_to_daily_revenue
+          version: 1
+          effective_at: 2026-12-24
+          columns_used: [customer_id, region]
+          rule:
+            type: KEY_FILTERED_JOIN_THEN_PARTITION
+            join:
+              via_model: silver.orders
+              upstream_columns: [customer_id]
+              via_columns: [customer_id]
+            then: {type: SAME_PARTITION}
+    validation:
+      - {type: not_null, columns: [customer_id, region, metric_date, net_revenue]}
+      - {type: unique, columns: [customer_id, region, metric_date]}
+      - {type: partition_completeness}
+      - {type: row_count_drop, max_drop_pct: 20}
+      - type: expression
+        name: net_revenue_adds_up
+        expression: net_revenue = gross_revenue - refunded - processing_fee
+    comparison_metrics: &revenue_metrics
+      - {name: customers, expression: count(DISTINCT customer_id)}
+      - {name: gross_revenue, expression: sum(gross_revenue)}
+      - {name: refunded, expression: sum(refunded)}
+      - {name: net_revenue, expression: sum(net_revenue)}
+
+  - model_id: gold.customer_revenue_30d
+    description: Trailing 30-calendar-day revenue per customer and region, as of each metric date.
+    layer: gold
+    logic_versions:
+      1: reflow_demo.transforms.customer_revenue_30d:run
+    output_table: lakehouse.gold.customer_revenue_30d
+    partition_column: metric_date
+    partition_type: date
+    primary_key: [customer_id, region, metric_date]
+    columns:
+      - {name: customer_id, type: string}
+      - {name: region, type: string}
+      - {name: gross_revenue, type: "decimal(32,2)"}
+      - {name: refunded, type: "decimal(32,2)"}
+      - {name: net_revenue, type: "decimal(34,2)"}
+      - {name: active_days, type: bigint}
+      - {name: metric_date, type: date}
+    dependencies:
+      - model_id: gold.daily_customer_revenue
+        contract:
+          contract_id: daily_revenue_to_30d
+          version: 1
+          effective_at: 2026-12-24
+          rule: {type: ROLLING_WINDOW, window_days: 30}
+    validation:
+      - {type: not_null, columns: [customer_id, region, metric_date, net_revenue]}
+      - {type: unique, columns: [customer_id, region, metric_date]}
+      - {type: partition_completeness}
+      - {type: row_count_drop, max_drop_pct: 20}
+      - type: expression
+        name: active_days_fit_the_window
+        expression: active_days BETWEEN 1 AND 30
+    comparison_metrics: *revenue_metrics
+
+  - model_id: gold.monthly_region_revenue
+    description: Revenue per region for one calendar month.
+    layer: gold
+    logic_versions:
+      1: reflow_demo.transforms.monthly_region_revenue:run
+    output_table: lakehouse.gold.monthly_region_revenue
+    partition_column: month_start
+    partition_type: month
+    primary_key: [region, month_start]
+    columns:
+      - {name: region, type: string}
+      - {name: gross_revenue, type: "decimal(32,2)"}
+      - {name: refunded, type: "decimal(32,2)"}
+      - {name: net_revenue, type: "decimal(34,2)"}
+      - {name: customers, type: bigint}
+      - {name: month_start, type: date}
+    dependencies:
+      - model_id: gold.daily_customer_revenue
+        contract:
+          contract_id: daily_revenue_to_monthly_region
+          version: 1
+          effective_at: 2026-12-24
+          rule: {type: CALENDAR_BUCKET, bucket: month}
+    validation:
+      - {type: not_null, columns: [region, month_start, net_revenue]}
+      - {type: unique, columns: [region, month_start]}
+      - {type: partition_completeness}
+    comparison_metrics:
+      - {name: regions, expression: count(DISTINCT region)}
+      - {name: gross_revenue, expression: sum(gross_revenue)}
+      - {name: refunded, expression: sum(refunded)}
+      - {name: net_revenue, expression: sum(net_revenue)}

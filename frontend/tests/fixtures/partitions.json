@@ -1,0 +1,25 @@
+{
+    "model_id": "gold.monthly_region_revenue",
+    "catalog_hash": "523a7e752c9b3011a47b9ea58d659aceb8f107621c81a4e5f92a04e1f07dfc4b",
+    "snapshot_id": "5566792221819843878",
+    "partitions": [
+        {
+            "partition": "2026-09-01",
+            "files": 1,
+            "bytes": 2094,
+            "rows": 5
+        },
+        {
+            "partition": "2026-10-01",
+            "files": 1,
+            "bytes": 2096,
+            "rows": 5
+        },
+        {
+            "partition": "2026-11-01",
+            "files": 1,
+            "bytes": 2094,
+            "rows": 5
+        }
+    ]
+}

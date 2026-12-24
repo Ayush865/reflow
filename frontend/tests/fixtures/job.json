@@ -1,0 +1,32 @@
+{
+    "job_id": "job_2d7585e4fa1b4e66",
+    "kind": "demo",
+    "state": "SUCCEEDED",
+    "attempts": 1,
+    "lease_owner": "dbcf1a4401c7-b566ab",
+    "lease_epoch": 1,
+    "lease_expires_at": "2026-12-24T10:21:42.699006Z",
+    "available_at": "2026-12-24T10:21:12.100362Z",
+    "result": {
+        "main": "a1fe354547bf62e57979b491fe24ad6d0271d363a387146957358c07f9ddbee8",
+        "after": "Kolkata",
+        "before": "Bengaluru",
+        "customer_id": "C101",
+        "change_request": {
+            "reason": "Customer C101 was recorded in Bengaluru but is in Kolkata.",
+            "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+            "changed_keys": [
+                {
+                    "customer_id": "C101"
+                }
+            ],
+            "source_model": "silver.customers",
+            "changed_columns": [
+                "region"
+            ]
+        }
+    },
+    "error": null,
+    "created_at": "2026-12-24T10:21:12.100368Z",
+    "finished_at": "2026-12-24T10:21:13.595422Z"
+}

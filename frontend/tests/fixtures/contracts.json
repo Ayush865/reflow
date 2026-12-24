@@ -1,0 +1,153 @@
+[
+    {
+        "contract_id": "customers_to_daily_revenue",
+        "upstream": "silver.customers",
+        "downstream": "gold.daily_customer_revenue",
+        "current_version": 1,
+        "active": true,
+        "versions": [
+            {
+                "contract_id": "customers_to_daily_revenue",
+                "version": 1,
+                "content_hash": "bc556b45fe4c7defe2cedab65800989f7376bbb42b3b6fc4732a3a738d4c33a4",
+                "body": {
+                    "rule": {
+                        "join": {
+                            "via_model": "silver.orders",
+                            "via_columns": [
+                                "customer_id"
+                            ],
+                            "upstream_columns": [
+                                "customer_id"
+                            ]
+                        },
+                        "then": {
+                            "type": "SAME_PARTITION"
+                        },
+                        "type": "KEY_FILTERED_JOIN_THEN_PARTITION"
+                    },
+                    "version": 1,
+                    "contract_id": "customers_to_daily_revenue",
+                    "columns_used": [
+                        "customer_id",
+                        "region"
+                    ],
+                    "effective_at": "2026-12-24"
+                },
+                "effective_at": "2026-12-24",
+                "registered_at": "2026-12-24T10:15:39.584134Z"
+            }
+        ]
+    },
+    {
+        "contract_id": "daily_revenue_to_30d",
+        "upstream": "gold.daily_customer_revenue",
+        "downstream": "gold.customer_revenue_30d",
+        "current_version": 1,
+        "active": true,
+        "versions": [
+            {
+                "contract_id": "daily_revenue_to_30d",
+                "version": 1,
+                "content_hash": "03bdf886838f8daff2d7e7e5e9dd4cdce5d4ab4254d405aea2bba6ed0c9c0fb5",
+                "body": {
+                    "rule": {
+                        "type": "ROLLING_WINDOW",
+                        "window_days": 30,
+                        "lookback_days": null,
+                        "lookahead_days": null
+                    },
+                    "version": 1,
+                    "contract_id": "daily_revenue_to_30d",
+                    "columns_used": null,
+                    "effective_at": "2026-12-24"
+                },
+                "effective_at": "2026-12-24",
+                "registered_at": "2026-12-24T10:15:39.585226Z"
+            }
+        ]
+    },
+    {
+        "contract_id": "daily_revenue_to_monthly_region",
+        "upstream": "gold.daily_customer_revenue",
+        "downstream": "gold.monthly_region_revenue",
+        "current_version": 1,
+        "active": true,
+        "versions": [
+            {
+                "contract_id": "daily_revenue_to_monthly_region",
+                "version": 1,
+                "content_hash": "20b0645eeb189ca4ad920e72a086940336cdc21e0a987fc4ff2d493eeb09069c",
+                "body": {
+                    "rule": {
+                        "type": "CALENDAR_BUCKET",
+                        "bucket": "month"
+                    },
+                    "version": 1,
+                    "contract_id": "daily_revenue_to_monthly_region",
+                    "columns_used": null,
+                    "effective_at": "2026-12-24"
+                },
+                "effective_at": "2026-12-24",
+                "registered_at": "2026-12-24T10:15:39.586217Z"
+            }
+        ]
+    },
+    {
+        "contract_id": "orders_to_daily_revenue",
+        "upstream": "silver.orders",
+        "downstream": "gold.daily_customer_revenue",
+        "current_version": 1,
+        "active": true,
+        "versions": [
+            {
+                "contract_id": "orders_to_daily_revenue",
+                "version": 1,
+                "content_hash": "5789dca328ccde2330a0270c215b626a3fd950e02813ebf7ab33afd1bab5224c",
+                "body": {
+                    "rule": {
+                        "type": "SAME_PARTITION"
+                    },
+                    "version": 1,
+                    "contract_id": "orders_to_daily_revenue",
+                    "columns_used": [
+                        "order_id",
+                        "customer_id",
+                        "order_amount",
+                        "refunded_amount",
+                        "status",
+                        "order_date"
+                    ],
+                    "effective_at": "2026-12-24"
+                },
+                "effective_at": "2026-12-24",
+                "registered_at": "2026-12-24T10:15:39.582611Z"
+            }
+        ]
+    },
+    {
+        "contract_id": "raw_events_to_orders",
+        "upstream": "bronze.orders_raw",
+        "downstream": "silver.orders",
+        "current_version": 1,
+        "active": true,
+        "versions": [
+            {
+                "contract_id": "raw_events_to_orders",
+                "version": 1,
+                "content_hash": "5ed4c7fe906e4479d5a3899866bfedea962deabc6a7dc39c7dc0e6eba891620f",
+                "body": {
+                    "rule": {
+                        "type": "SAME_PARTITION"
+                    },
+                    "version": 1,
+                    "contract_id": "raw_events_to_orders",
+                    "columns_used": null,
+                    "effective_at": "2026-12-24"
+                },
+                "effective_at": "2026-12-24",
+                "registered_at": "2026-12-24T10:15:39.587219Z"
+            }
+        ]
+    }
+]

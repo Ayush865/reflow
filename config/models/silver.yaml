@@ -1,0 +1,59 @@
+version: 1
+models:
+  - model_id: silver.customers
+    description: Current customer attributes, one row per customer. Holds no history.
+    layer: silver
+    kind: source
+    output_table: lakehouse.silver.customers
+    partition_type: unpartitioned
+    primary_key: [customer_id]
+    columns:
+      - {name: customer_id, type: string}
+      - {name: region, type: string}
+      - {name: customer_tier, type: string}
+      - {name: updated_at, type: timestamp}
+
+  - model_id: silver.orders
+    description: One row per order, deduplicated from raw events, with its latest status.
+    layer: silver
+    logic_versions:
+      1: reflow_demo.transforms.orders:run
+    output_table: lakehouse.silver.orders
+    partition_column: order_date
+    partition_type: date
+    primary_key: [order_id]
+    columns:
+      - {name: order_id, type: string}
+      - {name: customer_id, type: string}
+      - {name: order_amount, type: "decimal(12,2)"}
+      - {name: refunded_amount, type: "decimal(12,2)"}
+      - {name: status, type: string}
+      - {name: source_event_id, type: string}
+      - {name: updated_at, type: timestamp}
+      - {name: order_date, type: date}
+    dependencies:
+      - model_id: bronze.orders_raw
+        contract:
+          contract_id: raw_events_to_orders
+          version: 1
+          effective_at: 2026-12-24
+          rule: {type: SAME_PARTITION}
+    validation:
+      - {type: not_null, columns: [order_id, customer_id, status, order_date]}
+      - {type: unique, columns: [order_id]}
+      - {type: partition_completeness}
+      - {type: row_count_drop, max_drop_pct: 20}
+      - type: expression
+        name: amounts_are_non_negative
+        expression: order_amount >= 0 AND refunded_amount >= 0
+      - type: expression
+        name: refunded_orders_carry_a_refund
+        expression: status <> 'refunded' OR refunded_amount > 0
+      - type: referential
+        columns: [customer_id]
+        references_model: silver.customers
+        references_columns: [customer_id]
+    comparison_metrics:
+      - {name: orders, expression: count(*)}
+      - {name: order_amount, expression: sum(order_amount)}
+      - {name: refunded, expression: sum(refunded_amount)}

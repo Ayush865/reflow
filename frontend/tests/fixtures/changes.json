@@ -1,0 +1,141 @@
+{
+    "total": 4,
+    "items": [
+        {
+            "change_id": "chg_394306df92c84ede",
+            "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+            "source_model": "silver.customers",
+            "reason": "Customer C101 was recorded in Bengaluru but is in Kolkata.",
+            "source_snapshot_id": null,
+            "requested_by": "local-user",
+            "request": {
+                "reason": "Customer C101 was recorded in Bengaluru but is in Kolkata.",
+                "metadata": {
+                    "notes": null,
+                    "ticket": null,
+                    "source_system": null
+                },
+                "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+                "changed_keys": [
+                    {
+                        "customer_id": "C101"
+                    }
+                ],
+                "effective_to": null,
+                "requested_by": "local-user",
+                "source_model": "silver.customers",
+                "effective_from": null,
+                "scope_override": null,
+                "changed_columns": [
+                    "region"
+                ],
+                "changed_partitions": null,
+                "source_snapshot_id": null,
+                "target_logic_version": null
+            },
+            "created_at": "2026-12-24T10:21:15.058372Z"
+        },
+        {
+            "change_id": "chg_6fbace41883248cf",
+            "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+            "source_model": "silver.customers",
+            "reason": "Customer C101 was recorded in Kolkata but is in Bengaluru.",
+            "source_snapshot_id": null,
+            "requested_by": "local-user",
+            "request": {
+                "reason": "Customer C101 was recorded in Kolkata but is in Bengaluru.",
+                "metadata": {
+                    "notes": null,
+                    "ticket": null,
+                    "source_system": null
+                },
+                "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+                "changed_keys": [
+                    {
+                        "customer_id": "C101"
+                    }
+                ],
+                "effective_to": null,
+                "requested_by": "local-user",
+                "source_model": "silver.customers",
+                "effective_from": null,
+                "scope_override": null,
+                "changed_columns": [
+                    "region"
+                ],
+                "changed_partitions": null,
+                "source_snapshot_id": null,
+                "target_logic_version": null
+            },
+            "created_at": "2026-12-24T10:20:29.898324Z"
+        },
+        {
+            "change_id": "chg_509708a30b904193",
+            "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+            "source_model": "silver.customers",
+            "reason": "Customer C101 was recorded in Bengaluru but is in Kolkata.",
+            "source_snapshot_id": null,
+            "requested_by": "local-user",
+            "request": {
+                "reason": "Customer C101 was recorded in Bengaluru but is in Kolkata.",
+                "metadata": {
+                    "notes": null,
+                    "ticket": null,
+                    "source_system": null
+                },
+                "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+                "changed_keys": [
+                    {
+                        "customer_id": "C101"
+                    }
+                ],
+                "effective_to": null,
+                "requested_by": "local-user",
+                "source_model": "silver.customers",
+                "effective_from": null,
+                "scope_override": null,
+                "changed_columns": [
+                    "region"
+                ],
+                "changed_partitions": null,
+                "source_snapshot_id": null,
+                "target_logic_version": null
+            },
+            "created_at": "2026-12-24T10:18:28.991393Z"
+        },
+        {
+            "change_id": "chg_d9570b582bf042a6",
+            "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+            "source_model": "silver.customers",
+            "reason": "Customer C101 was recorded in Kolkata but is in Bengaluru.",
+            "source_snapshot_id": null,
+            "requested_by": "local-user",
+            "request": {
+                "reason": "Customer C101 was recorded in Kolkata but is in Bengaluru.",
+                "metadata": {
+                    "notes": null,
+                    "ticket": null,
+                    "source_system": null
+                },
+                "change_type": "DIMENSION_ATTRIBUTE_CORRECTION",
+                "changed_keys": [
+                    {
+                        "customer_id": "C101"
+                    }
+                ],
+                "effective_to": null,
+                "requested_by": "local-user",
+                "source_model": "silver.customers",
+                "effective_from": null,
+                "scope_override": null,
+                "changed_columns": [
+                    "region"
+                ],
+                "changed_partitions": null,
+                "source_snapshot_id": null,
+                "target_logic_version": null
+            },
+            "created_at": "2026-12-24T10:17:25.275321Z"
+        }
+    ]
+}

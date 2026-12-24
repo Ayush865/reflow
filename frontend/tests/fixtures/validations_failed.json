@@ -1,0 +1,538 @@
+[
+    {
+        "id": 53,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "*",
+        "check_id": "only_planned_tables_changed",
+        "category": "certification",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "Only planned tables changed on the candidate branch: 3.",
+        "measured": {
+            "changed": [
+                "gold.customer_revenue_30d",
+                "gold.daily_customer_revenue",
+                "gold.monthly_region_revenue"
+            ],
+            "planned": [
+                "gold.customer_revenue_30d",
+                "gold.daily_customer_revenue",
+                "gold.monthly_region_revenue"
+            ]
+        },
+        "expected": "The catalog diff between base and candidate lists planned tables only.",
+        "created_at": "2026-12-24T10:22:02.918235Z"
+    },
+    {
+        "id": 54,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.daily_customer_revenue",
+        "check_id": "untouched_partitions_unchanged",
+        "category": "certification",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "88 other partition(s) still use the same 88 data file(s).",
+        "measured": {
+            "files": 88,
+            "changed": [],
+            "untouched_partitions": 88
+        },
+        "expected": "Partitions outside the plan keep exactly the data files production has.",
+        "created_at": "2026-12-24T10:22:02.918237Z"
+    },
+    {
+        "id": 55,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.daily_customer_revenue",
+        "check_id": "schema_compatible",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "8 columns match the registered schema.",
+        "measured": {
+            "candidate": {
+                "region": "string",
+                "refunded": "decimal(22, 2)",
+                "customer_id": "string",
+                "metric_date": "date",
+                "net_revenue": "decimal(24, 2)",
+                "paid_orders": "long",
+                "gross_revenue": "decimal(22, 2)",
+                "processing_fee": "decimal(22, 2)"
+            }
+        },
+        "expected": "Candidate columns match the manifest and none of production's was dropped.",
+        "created_at": "2026-12-24T10:22:02.918237Z"
+    },
+    {
+        "id": 56,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.daily_customer_revenue",
+        "check_id": "not_null",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "0 null value(s).",
+        "measured": {
+            "nulls": {
+                "region": 0,
+                "customer_id": 0,
+                "metric_date": 0,
+                "net_revenue": 0
+            }
+        },
+        "expected": "No nulls in customer_id, region, metric_date, net_revenue.",
+        "created_at": "2026-12-24T10:22:02.918237Z"
+    },
+    {
+        "id": 57,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.daily_customer_revenue",
+        "check_id": "unique",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "0 duplicated key(s).",
+        "measured": {
+            "duplicated_keys": 0
+        },
+        "expected": "One row per (customer_id, region, metric_date).",
+        "created_at": "2026-12-24T10:22:02.918238Z"
+    },
+    {
+        "id": 58,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.daily_customer_revenue",
+        "check_id": "partition_completeness",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "3 of 3 partitions have rows.",
+        "measured": {
+            "empty": []
+        },
+        "expected": "Every rewritten partition has rows.",
+        "created_at": "2026-12-24T10:22:02.918238Z"
+    },
+    {
+        "id": 59,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.daily_customer_revenue",
+        "check_id": "row_count_drop",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "0 partition(s) dropped too far.",
+        "measured": {
+            "drop_pct": {}
+        },
+        "expected": "No partition loses more than 20% of its rows.",
+        "created_at": "2026-12-24T10:22:02.918238Z"
+    },
+    {
+        "id": 60,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.daily_customer_revenue",
+        "check_id": "net_revenue_adds_up",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "0 row(s) violate it.",
+        "measured": {
+            "violations": 0
+        },
+        "expected": "Every row satisfies: net_revenue = gross_revenue - refunded - processing_fee",
+        "created_at": "2026-12-24T10:22:02.918238Z"
+    },
+    {
+        "id": 61,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.customer_revenue_30d",
+        "check_id": "untouched_partitions_unchanged",
+        "category": "certification",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "42 other partition(s) still use the same 42 data file(s).",
+        "measured": {
+            "files": 42,
+            "changed": [],
+            "untouched_partitions": 42
+        },
+        "expected": "Partitions outside the plan keep exactly the data files production has.",
+        "created_at": "2026-12-24T10:22:02.918239Z"
+    },
+    {
+        "id": 62,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.customer_revenue_30d",
+        "check_id": "schema_compatible",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "7 columns match the registered schema.",
+        "measured": {
+            "candidate": {
+                "region": "string",
+                "refunded": "decimal(32, 2)",
+                "active_days": "long",
+                "customer_id": "string",
+                "metric_date": "date",
+                "net_revenue": "decimal(34, 2)",
+                "gross_revenue": "decimal(32, 2)"
+            }
+        },
+        "expected": "Candidate columns match the manifest and none of production's was dropped.",
+        "created_at": "2026-12-24T10:22:02.918239Z"
+    },
+    {
+        "id": 63,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.customer_revenue_30d",
+        "check_id": "not_null",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "0 null value(s).",
+        "measured": {
+            "nulls": {
+                "region": 0,
+                "customer_id": 0,
+                "metric_date": 0,
+                "net_revenue": 0
+            }
+        },
+        "expected": "No nulls in customer_id, region, metric_date, net_revenue.",
+        "created_at": "2026-12-24T10:22:02.918239Z"
+    },
+    {
+        "id": 64,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.customer_revenue_30d",
+        "check_id": "unique",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "0 duplicated key(s).",
+        "measured": {
+            "duplicated_keys": 0
+        },
+        "expected": "One row per (customer_id, region, metric_date).",
+        "created_at": "2026-12-24T10:22:02.918240Z"
+    },
+    {
+        "id": 65,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.customer_revenue_30d",
+        "check_id": "partition_completeness",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "49 of 49 partitions have rows.",
+        "measured": {
+            "empty": []
+        },
+        "expected": "Every rewritten partition has rows.",
+        "created_at": "2026-12-24T10:22:02.918240Z"
+    },
+    {
+        "id": 66,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.customer_revenue_30d",
+        "check_id": "row_count_drop",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "0 partition(s) dropped too far.",
+        "measured": {
+            "drop_pct": {}
+        },
+        "expected": "No partition loses more than 20% of its rows.",
+        "created_at": "2026-12-24T10:22:02.918240Z"
+    },
+    {
+        "id": 67,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.customer_revenue_30d",
+        "check_id": "active_days_fit_the_window",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "0 row(s) violate it.",
+        "measured": {
+            "violations": 0
+        },
+        "expected": "Every row satisfies: active_days BETWEEN 1 AND 30",
+        "created_at": "2026-12-24T10:22:02.918240Z"
+    },
+    {
+        "id": 68,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.monthly_region_revenue",
+        "check_id": "untouched_partitions_unchanged",
+        "category": "certification",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "2 other partition(s) still use the same 2 data file(s).",
+        "measured": {
+            "files": 2,
+            "changed": [],
+            "untouched_partitions": 2
+        },
+        "expected": "Partitions outside the plan keep exactly the data files production has.",
+        "created_at": "2026-12-24T10:22:02.918241Z"
+    },
+    {
+        "id": 69,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.monthly_region_revenue",
+        "check_id": "schema_compatible",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "6 columns match the registered schema.",
+        "measured": {
+            "candidate": {
+                "region": "string",
+                "refunded": "decimal(32, 2)",
+                "customers": "long",
+                "month_start": "date",
+                "net_revenue": "decimal(34, 2)",
+                "gross_revenue": "decimal(32, 2)"
+            }
+        },
+        "expected": "Candidate columns match the manifest and none of production's was dropped.",
+        "created_at": "2026-12-24T10:22:02.918241Z"
+    },
+    {
+        "id": 70,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.monthly_region_revenue",
+        "check_id": "not_null",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "0 null value(s).",
+        "measured": {
+            "nulls": {
+                "region": 0,
+                "month_start": 0,
+                "net_revenue": 0
+            }
+        },
+        "expected": "No nulls in region, month_start, net_revenue.",
+        "created_at": "2026-12-24T10:22:02.918241Z"
+    },
+    {
+        "id": 71,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.monthly_region_revenue",
+        "check_id": "unique",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "0 duplicated key(s).",
+        "measured": {
+            "duplicated_keys": 0
+        },
+        "expected": "One row per (region, month_start).",
+        "created_at": "2026-12-24T10:22:02.918241Z"
+    },
+    {
+        "id": 72,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.monthly_region_revenue",
+        "check_id": "partition_completeness",
+        "category": "quality",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "1 of 1 partitions have rows.",
+        "measured": {
+            "empty": []
+        },
+        "expected": "Every rewritten partition has rows.",
+        "created_at": "2026-12-24T10:22:02.918241Z"
+    },
+    {
+        "id": 73,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.daily_customer_revenue",
+        "check_id": "rewritten_partitions_match_reference",
+        "category": "certification",
+        "severity": "BLOCKER",
+        "passed": false,
+        "summary": "Rewritten partition(s) differ from the reference: 2026-10-05: 1 reference row(s) missing, 0 unexpected.",
+        "measured": {
+            "differences": [
+                {
+                    "partition": "2026-10-05",
+                    "missing_rows": 1,
+                    "unexpected_rows": 0
+                }
+            ],
+            "candidate_rows": 83965,
+            "reference_rows": 83966,
+            "candidate_digest": "xxhash64-sum:1262626761515448769221",
+            "reference_digest": "xxhash64-sum:1268658024513199623086",
+            "partitions_compared": 91
+        },
+        "expected": "Every rewritten partition equals an independent full recomputation.",
+        "created_at": "2026-12-24T10:22:02.918242Z"
+    },
+    {
+        "id": 74,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.daily_customer_revenue",
+        "check_id": "no_affected_partition_was_missed",
+        "category": "certification",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "Every partition left alone already equals the reference.",
+        "measured": {
+            "differences": [],
+            "candidate_rows": 83965,
+            "reference_rows": 83966,
+            "candidate_digest": "xxhash64-sum:1262626761515448769221",
+            "reference_digest": "xxhash64-sum:1268658024513199623086",
+            "partitions_compared": 91
+        },
+        "expected": "Partitions outside the plan equal the reference, so none needed rebuilding. A failure means the plan missed one, or production has an older uncorrected problem there.",
+        "created_at": "2026-12-24T10:22:02.918242Z"
+    },
+    {
+        "id": 75,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.customer_revenue_30d",
+        "check_id": "rewritten_partitions_match_reference",
+        "category": "certification",
+        "severity": "BLOCKER",
+        "passed": false,
+        "summary": "Rewritten partition(s) differ from the reference: 2026-10-05, 2026-10-06, 2026-10-07, 2026-10-08, 2026-10-09, 2026-10-10, 2026-10-11, 2026-10-12, 2026-10-13, 2026-10-14 and 20 more: 30 reference row(s) missing, 30 unexpected.",
+        "measured": {
+            "differences": [
+                {
+                    "partition": "2026-10-05",
+                    "missing_rows": 1,
+                    "unexpected_rows": 1
+                },
+                {
+                    "partition": "2026-10-06",
+                    "missing_rows": 1,
+                    "unexpected_rows": 1
+                },
+                {
+                    "partition": "2026-10-07",
+                    "missing_rows": 1,
+                    "unexpected_rows": 1
+                },
+                {
+                    "partition": "2026-10-08",
+                    "missing_rows": 1,
+                    "unexpected_rows": 1
+                },
+                {
+                    "partition": "2026-10-09",
+                    "missing_rows": 1,
+                    "unexpected_rows": 1
+                },
+                {
+                    "partition": "2026-10-10",
+                    "missing_rows": 1,
+                    "unexpected_rows": 1
+                },
+                {
+                    "partition": "2026-10-11",
+                    "missing_rows": 1,
+                    "unexpected_rows": 1
+                },
+                {
+                    "partition": "2026-10-12",
+                    "missing_rows": 1,
+                    "unexpected_rows": 1
+                },
+                {
+                    "partition": "2026-10-13",
+                    "missing_rows": 1,
+                    "unexpected_rows": 1
+                },
+                {
+                    "partition": "2026-10-14",
+                    "missing_rows": 1,
+                    "unexpected_rows": 1
+                }
+            ],
+            "candidate_rows": 432352,
+            "reference_rows": 432352,
+            "candidate_digest": "xxhash64-sum:-158214085617855427999",
+            "reference_digest": "xxhash64-sum:-72733161709184657845",
+            "partitions_compared": 91
+        },
+        "expected": "Every rewritten partition equals an independent full recomputation.",
+        "created_at": "2026-12-24T10:22:02.918242Z"
+    },
+    {
+        "id": 76,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.customer_revenue_30d",
+        "check_id": "no_affected_partition_was_missed",
+        "category": "certification",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "Every partition left alone already equals the reference.",
+        "measured": {
+            "differences": [],
+            "candidate_rows": 432352,
+            "reference_rows": 432352,
+            "candidate_digest": "xxhash64-sum:-158214085617855427999",
+            "reference_digest": "xxhash64-sum:-72733161709184657845",
+            "partitions_compared": 91
+        },
+        "expected": "Partitions outside the plan equal the reference, so none needed rebuilding. A failure means the plan missed one, or production has an older uncorrected problem there.",
+        "created_at": "2026-12-24T10:22:02.918242Z"
+    },
+    {
+        "id": 77,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.monthly_region_revenue",
+        "check_id": "rewritten_partitions_match_reference",
+        "category": "certification",
+        "severity": "BLOCKER",
+        "passed": false,
+        "summary": "Rewritten partition(s) differ from the reference: 2026-10-01: 1 reference row(s) missing, 1 unexpected.",
+        "measured": {
+            "differences": [
+                {
+                    "partition": "2026-10-01",
+                    "missing_rows": 1,
+                    "unexpected_rows": 1
+                }
+            ],
+            "candidate_rows": 15,
+            "reference_rows": 15,
+            "candidate_digest": "xxhash64-sum:-25597704591770816903",
+            "reference_digest": "xxhash64-sum:-21489600690409409820",
+            "partitions_compared": 3
+        },
+        "expected": "Every rewritten partition equals an independent full recomputation.",
+        "created_at": "2026-12-24T10:22:02.918243Z"
+    },
+    {
+        "id": 78,
+        "run_id": "run_65cafaf7d9c9459f",
+        "model_id": "gold.monthly_region_revenue",
+        "check_id": "no_affected_partition_was_missed",
+        "category": "certification",
+        "severity": "BLOCKER",
+        "passed": true,
+        "summary": "Every partition left alone already equals the reference.",
+        "measured": {
+            "differences": [],
+            "candidate_rows": 15,
+            "reference_rows": 15,
+            "candidate_digest": "xxhash64-sum:-25597704591770816903",
+            "reference_digest": "xxhash64-sum:-21489600690409409820",
+            "partitions_compared": 3
+        },
+        "expected": "Partitions outside the plan equal the reference, so none needed rebuilding. A failure means the plan missed one, or production has an older uncorrected problem there.",
+        "created_at": "2026-12-24T10:22:02.918243Z"
+    }
+]

@@ -1,0 +1,59 @@
+[
+    {
+        "run_id": "run_1eedb9101ab14938",
+        "model_id": "gold.daily_customer_revenue",
+        "partition": "2026-10-01",
+        "before": {
+            "rows": 962,
+            "refunded": "23633.64",
+            "customers": 962,
+            "net_revenue": "257488.47",
+            "gross_revenue": "281122.11"
+        },
+        "after": {
+            "rows": 962,
+            "refunded": "23633.64",
+            "customers": 962,
+            "net_revenue": "257488.47",
+            "gross_revenue": "281122.11"
+        }
+    },
+    {
+        "run_id": "run_1eedb9101ab14938",
+        "model_id": "gold.daily_customer_revenue",
+        "partition": "2026-10-05",
+        "before": {
+            "rows": 939,
+            "refunded": "21341.95",
+            "customers": 939,
+            "net_revenue": "239630.76",
+            "gross_revenue": "260972.71"
+        },
+        "after": {
+            "rows": 939,
+            "refunded": "21341.95",
+            "customers": 939,
+            "net_revenue": "239630.76",
+            "gross_revenue": "260972.71"
+        }
+    },
+    {
+        "run_id": "run_1eedb9101ab14938",
+        "model_id": "gold.daily_customer_revenue",
+        "partition": "2026-10-20",
+        "before": {
+            "rows": 864,
+            "refunded": "19620.04",
+            "customers": 864,
+            "net_revenue": "224420.96",
+            "gross_revenue": "244041.00"
+        },
+        "after": {
+            "rows": 864,
+            "refunded": "19620.04",
+            "customers": 864,
+            "net_revenue": "224420.96",
+            "gross_revenue": "244041.00"
+        }
+    }
+]

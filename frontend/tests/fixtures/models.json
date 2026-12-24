@@ -1,0 +1,819 @@
+{
+    "catalog_hash": "523a7e752c9b3011a47b9ea58d659aceb8f107621c81a4e5f92a04e1f07dfc4b",
+    "registry_fingerprint": "000673db3e8fd78d41aca919b13ef6948cd7dfd912493a4bfe4bd71d35942095",
+    "models": [
+        {
+            "model_id": "bronze.orders_raw",
+            "version": 1,
+            "description": "Raw order events exactly as received, including duplicate and late deliveries.",
+            "layer": "bronze",
+            "owner": "data-platform",
+            "enabled": true,
+            "kind": "source",
+            "logic_versions": {},
+            "initial_logic_version": 1,
+            "logic_change_scope": {
+                "type": "ALL_HISTORY"
+            },
+            "output_table": "lakehouse.bronze.orders_raw",
+            "partition_column": "order_date",
+            "partition_type": "date",
+            "primary_key": [
+                "source_event_id"
+            ],
+            "columns": [
+                {
+                    "name": "source_event_id",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "order_id",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "customer_id",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "event_type",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "amount",
+                    "type": "decimal(12,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "event_ts",
+                    "type": "timestamp",
+                    "nullable": true
+                },
+                {
+                    "name": "ingested_at",
+                    "type": "timestamp",
+                    "nullable": true
+                },
+                {
+                    "name": "order_date",
+                    "type": "date",
+                    "nullable": true
+                }
+            ],
+            "dependencies": [],
+            "validation": [],
+            "comparison_metrics": [],
+            "logic_timeline": null,
+            "upstream": [],
+            "downstream": [
+                "silver.orders"
+            ],
+            "table": {
+                "snapshot_id": "6026848595522070800",
+                "partitions": {
+                    "grain": "date",
+                    "count": 91,
+                    "ranges": [
+                        [
+                            "2026-09-01",
+                            "2026-11-30"
+                        ]
+                    ]
+                },
+                "files": 91,
+                "bytes": 4350708,
+                "rows": 207910
+            }
+        },
+        {
+            "model_id": "silver.customers",
+            "version": 1,
+            "description": "Current customer attributes, one row per customer. Holds no history.",
+            "layer": "silver",
+            "owner": "data-platform",
+            "enabled": true,
+            "kind": "source",
+            "logic_versions": {},
+            "initial_logic_version": 1,
+            "logic_change_scope": {
+                "type": "ALL_HISTORY"
+            },
+            "output_table": "lakehouse.silver.customers",
+            "partition_column": null,
+            "partition_type": "unpartitioned",
+            "primary_key": [
+                "customer_id"
+            ],
+            "columns": [
+                {
+                    "name": "customer_id",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "region",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "customer_tier",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true
+                }
+            ],
+            "dependencies": [],
+            "validation": [],
+            "comparison_metrics": [],
+            "logic_timeline": null,
+            "upstream": [],
+            "downstream": [
+                "gold.daily_customer_revenue"
+            ],
+            "table": {
+                "snapshot_id": "3511059883195152656",
+                "partitions": {
+                    "grain": "unpartitioned",
+                    "count": 1,
+                    "ranges": [
+                        [
+                            "*",
+                            "*"
+                        ]
+                    ]
+                },
+                "files": 4,
+                "bytes": 18571,
+                "rows": 5000
+            }
+        },
+        {
+            "model_id": "silver.orders",
+            "version": 1,
+            "description": "One row per order, deduplicated from raw events, with its latest status.",
+            "layer": "silver",
+            "owner": "data-platform",
+            "enabled": true,
+            "kind": "transform",
+            "logic_versions": {
+                "1": "reflow_demo.transforms.orders:run"
+            },
+            "initial_logic_version": 1,
+            "logic_change_scope": {
+                "type": "ALL_HISTORY"
+            },
+            "output_table": "lakehouse.silver.orders",
+            "partition_column": "order_date",
+            "partition_type": "date",
+            "primary_key": [
+                "order_id"
+            ],
+            "columns": [
+                {
+                    "name": "order_id",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "customer_id",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "order_amount",
+                    "type": "decimal(12,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "refunded_amount",
+                    "type": "decimal(12,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "status",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "source_event_id",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true
+                },
+                {
+                    "name": "order_date",
+                    "type": "date",
+                    "nullable": true
+                }
+            ],
+            "dependencies": [
+                {
+                    "model_id": "bronze.orders_raw",
+                    "contract": {
+                        "contract_id": "raw_events_to_orders",
+                        "version": 1,
+                        "effective_at": "2026-12-24",
+                        "rule": {
+                            "type": "SAME_PARTITION"
+                        },
+                        "columns_used": null
+                    }
+                }
+            ],
+            "validation": [
+                {
+                    "severity": "BLOCKER",
+                    "type": "not_null",
+                    "columns": [
+                        "order_id",
+                        "customer_id",
+                        "status",
+                        "order_date"
+                    ]
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "unique",
+                    "columns": [
+                        "order_id"
+                    ]
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "partition_completeness",
+                    "allow_empty": false
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "row_count_drop",
+                    "max_drop_pct": 20.0
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "expression",
+                    "name": "amounts_are_non_negative",
+                    "expression": "order_amount >= 0 AND refunded_amount >= 0"
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "expression",
+                    "name": "refunded_orders_carry_a_refund",
+                    "expression": "status <> 'refunded' OR refunded_amount > 0"
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "referential",
+                    "columns": [
+                        "customer_id"
+                    ],
+                    "references_model": "silver.customers",
+                    "references_columns": [
+                        "customer_id"
+                    ]
+                }
+            ],
+            "comparison_metrics": [
+                {
+                    "name": "orders",
+                    "expression": "count(*)"
+                },
+                {
+                    "name": "order_amount",
+                    "expression": "sum(order_amount)"
+                },
+                {
+                    "name": "refunded",
+                    "expression": "sum(refunded_amount)"
+                }
+            ],
+            "logic_timeline": {
+                "default": 1,
+                "overrides": []
+            },
+            "upstream": [
+                "bronze.orders_raw"
+            ],
+            "downstream": [
+                "gold.daily_customer_revenue"
+            ],
+            "table": {
+                "snapshot_id": "6479092247780709790",
+                "partitions": {
+                    "grain": "date",
+                    "count": 91,
+                    "ranges": [
+                        [
+                            "2026-09-01",
+                            "2026-11-30"
+                        ]
+                    ]
+                },
+                "files": 91,
+                "bytes": 2026858,
+                "rows": 100003
+            }
+        },
+        {
+            "model_id": "gold.daily_customer_revenue",
+            "version": 1,
+            "description": "Revenue per customer and region for one order date.",
+            "layer": "gold",
+            "owner": "data-platform",
+            "enabled": true,
+            "kind": "transform",
+            "logic_versions": {
+                "1": "reflow_demo.transforms.daily_customer_revenue:run",
+                "2": "reflow_demo.transforms.daily_customer_revenue:run_with_processing_fee"
+            },
+            "initial_logic_version": 1,
+            "logic_change_scope": {
+                "type": "ALL_HISTORY"
+            },
+            "output_table": "lakehouse.gold.daily_customer_revenue",
+            "partition_column": "metric_date",
+            "partition_type": "date",
+            "primary_key": [
+                "customer_id",
+                "region",
+                "metric_date"
+            ],
+            "columns": [
+                {
+                    "name": "customer_id",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "region",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "gross_revenue",
+                    "type": "decimal(22,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "refunded",
+                    "type": "decimal(22,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "processing_fee",
+                    "type": "decimal(22,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "net_revenue",
+                    "type": "decimal(24,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "paid_orders",
+                    "type": "bigint",
+                    "nullable": true
+                },
+                {
+                    "name": "metric_date",
+                    "type": "date",
+                    "nullable": true
+                }
+            ],
+            "dependencies": [
+                {
+                    "model_id": "silver.orders",
+                    "contract": {
+                        "contract_id": "orders_to_daily_revenue",
+                        "version": 1,
+                        "effective_at": "2026-12-24",
+                        "rule": {
+                            "type": "SAME_PARTITION"
+                        },
+                        "columns_used": [
+                            "order_id",
+                            "customer_id",
+                            "order_amount",
+                            "refunded_amount",
+                            "status",
+                            "order_date"
+                        ]
+                    }
+                },
+                {
+                    "model_id": "silver.customers",
+                    "contract": {
+                        "contract_id": "customers_to_daily_revenue",
+                        "version": 1,
+                        "effective_at": "2026-12-24",
+                        "rule": {
+                            "type": "KEY_FILTERED_JOIN_THEN_PARTITION",
+                            "join": {
+                                "via_model": "silver.orders",
+                                "upstream_columns": [
+                                    "customer_id"
+                                ],
+                                "via_columns": [
+                                    "customer_id"
+                                ]
+                            },
+                            "then": {
+                                "type": "SAME_PARTITION"
+                            }
+                        },
+                        "columns_used": [
+                            "customer_id",
+                            "region"
+                        ]
+                    }
+                }
+            ],
+            "validation": [
+                {
+                    "severity": "BLOCKER",
+                    "type": "not_null",
+                    "columns": [
+                        "customer_id",
+                        "region",
+                        "metric_date",
+                        "net_revenue"
+                    ]
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "unique",
+                    "columns": [
+                        "customer_id",
+                        "region",
+                        "metric_date"
+                    ]
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "partition_completeness",
+                    "allow_empty": false
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "row_count_drop",
+                    "max_drop_pct": 20.0
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "expression",
+                    "name": "net_revenue_adds_up",
+                    "expression": "net_revenue = gross_revenue - refunded - processing_fee"
+                }
+            ],
+            "comparison_metrics": [
+                {
+                    "name": "customers",
+                    "expression": "count(DISTINCT customer_id)"
+                },
+                {
+                    "name": "gross_revenue",
+                    "expression": "sum(gross_revenue)"
+                },
+                {
+                    "name": "refunded",
+                    "expression": "sum(refunded)"
+                },
+                {
+                    "name": "net_revenue",
+                    "expression": "sum(net_revenue)"
+                }
+            ],
+            "logic_timeline": {
+                "default": 1,
+                "overrides": []
+            },
+            "upstream": [
+                "silver.orders",
+                "silver.customers"
+            ],
+            "downstream": [
+                "gold.customer_revenue_30d",
+                "gold.monthly_region_revenue"
+            ],
+            "table": {
+                "snapshot_id": "8473514046405810342",
+                "partitions": {
+                    "grain": "date",
+                    "count": 91,
+                    "ranges": [
+                        [
+                            "2026-09-01",
+                            "2026-11-30"
+                        ]
+                    ]
+                },
+                "files": 91,
+                "bytes": 1055666,
+                "rows": 83966
+            }
+        },
+        {
+            "model_id": "gold.customer_revenue_30d",
+            "version": 1,
+            "description": "Trailing 30-calendar-day revenue per customer and region, as of each metric date.",
+            "layer": "gold",
+            "owner": "data-platform",
+            "enabled": true,
+            "kind": "transform",
+            "logic_versions": {
+                "1": "reflow_demo.transforms.customer_revenue_30d:run"
+            },
+            "initial_logic_version": 1,
+            "logic_change_scope": {
+                "type": "ALL_HISTORY"
+            },
+            "output_table": "lakehouse.gold.customer_revenue_30d",
+            "partition_column": "metric_date",
+            "partition_type": "date",
+            "primary_key": [
+                "customer_id",
+                "region",
+                "metric_date"
+            ],
+            "columns": [
+                {
+                    "name": "customer_id",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "region",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "gross_revenue",
+                    "type": "decimal(32,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "refunded",
+                    "type": "decimal(32,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "net_revenue",
+                    "type": "decimal(34,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "active_days",
+                    "type": "bigint",
+                    "nullable": true
+                },
+                {
+                    "name": "metric_date",
+                    "type": "date",
+                    "nullable": true
+                }
+            ],
+            "dependencies": [
+                {
+                    "model_id": "gold.daily_customer_revenue",
+                    "contract": {
+                        "contract_id": "daily_revenue_to_30d",
+                        "version": 1,
+                        "effective_at": "2026-12-24",
+                        "rule": {
+                            "type": "ROLLING_WINDOW",
+                            "window_days": 30,
+                            "lookback_days": null,
+                            "lookahead_days": null
+                        },
+                        "columns_used": null
+                    }
+                }
+            ],
+            "validation": [
+                {
+                    "severity": "BLOCKER",
+                    "type": "not_null",
+                    "columns": [
+                        "customer_id",
+                        "region",
+                        "metric_date",
+                        "net_revenue"
+                    ]
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "unique",
+                    "columns": [
+                        "customer_id",
+                        "region",
+                        "metric_date"
+                    ]
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "partition_completeness",
+                    "allow_empty": false
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "row_count_drop",
+                    "max_drop_pct": 20.0
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "expression",
+                    "name": "active_days_fit_the_window",
+                    "expression": "active_days BETWEEN 1 AND 30"
+                }
+            ],
+            "comparison_metrics": [
+                {
+                    "name": "customers",
+                    "expression": "count(DISTINCT customer_id)"
+                },
+                {
+                    "name": "gross_revenue",
+                    "expression": "sum(gross_revenue)"
+                },
+                {
+                    "name": "refunded",
+                    "expression": "sum(refunded)"
+                },
+                {
+                    "name": "net_revenue",
+                    "expression": "sum(net_revenue)"
+                }
+            ],
+            "logic_timeline": {
+                "default": 1,
+                "overrides": []
+            },
+            "upstream": [
+                "gold.daily_customer_revenue"
+            ],
+            "downstream": [],
+            "table": {
+                "snapshot_id": "252210796341684306",
+                "partitions": {
+                    "grain": "date",
+                    "count": 91,
+                    "ranges": [
+                        [
+                            "2026-09-01",
+                            "2026-11-30"
+                        ]
+                    ]
+                },
+                "files": 91,
+                "bytes": 5222498,
+                "rows": 432352
+            }
+        },
+        {
+            "model_id": "gold.monthly_region_revenue",
+            "version": 1,
+            "description": "Revenue per region for one calendar month.",
+            "layer": "gold",
+            "owner": "data-platform",
+            "enabled": true,
+            "kind": "transform",
+            "logic_versions": {
+                "1": "reflow_demo.transforms.monthly_region_revenue:run"
+            },
+            "initial_logic_version": 1,
+            "logic_change_scope": {
+                "type": "ALL_HISTORY"
+            },
+            "output_table": "lakehouse.gold.monthly_region_revenue",
+            "partition_column": "month_start",
+            "partition_type": "month",
+            "primary_key": [
+                "region",
+                "month_start"
+            ],
+            "columns": [
+                {
+                    "name": "region",
+                    "type": "string",
+                    "nullable": true
+                },
+                {
+                    "name": "gross_revenue",
+                    "type": "decimal(32,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "refunded",
+                    "type": "decimal(32,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "net_revenue",
+                    "type": "decimal(34,2)",
+                    "nullable": true
+                },
+                {
+                    "name": "customers",
+                    "type": "bigint",
+                    "nullable": true
+                },
+                {
+                    "name": "month_start",
+                    "type": "date",
+                    "nullable": true
+                }
+            ],
+            "dependencies": [
+                {
+                    "model_id": "gold.daily_customer_revenue",
+                    "contract": {
+                        "contract_id": "daily_revenue_to_monthly_region",
+                        "version": 1,
+                        "effective_at": "2026-12-24",
+                        "rule": {
+                            "type": "CALENDAR_BUCKET",
+                            "bucket": "month"
+                        },
+                        "columns_used": null
+                    }
+                }
+            ],
+            "validation": [
+                {
+                    "severity": "BLOCKER",
+                    "type": "not_null",
+                    "columns": [
+                        "region",
+                        "month_start",
+                        "net_revenue"
+                    ]
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "unique",
+                    "columns": [
+                        "region",
+                        "month_start"
+                    ]
+                },
+                {
+                    "severity": "BLOCKER",
+                    "type": "partition_completeness",
+                    "allow_empty": false
+                }
+            ],
+            "comparison_metrics": [
+                {
+                    "name": "regions",
+                    "expression": "count(DISTINCT region)"
+                },
+                {
+                    "name": "gross_revenue",
+                    "expression": "sum(gross_revenue)"
+                },
+                {
+                    "name": "refunded",
+                    "expression": "sum(refunded)"
+                },
+                {
+                    "name": "net_revenue",
+                    "expression": "sum(net_revenue)"
+                }
+            ],
+            "logic_timeline": {
+                "default": 1,
+                "overrides": []
+            },
+            "upstream": [
+                "gold.daily_customer_revenue"
+            ],
+            "downstream": [],
+            "table": {
+                "snapshot_id": "5566792221819843878",
+                "partitions": {
+                    "grain": "month",
+                    "count": 3,
+                    "ranges": [
+                        [
+                            "2026-09-01",
+                            "2026-11-01"
+                        ]
+                    ]
+                },
+                "files": 3,
+                "bytes": 6284,
+                "rows": 15
+            }
+        }
+    ]
+}

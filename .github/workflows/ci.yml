@@ -1,0 +1,55 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.10.12", enable-cache: true}
+      - run: uv sync --frozen
+        working-directory: backend
+      - run: uv run ruff check . ../demo && uv run ruff format --check . ../demo
+        working-directory: backend
+      - run: uv run mypy
+        working-directory: backend
+      - run: uv run pytest tests/unit
+        working-directory: backend
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: frontend}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  # Real Spark, Iceberg, Nessie, MinIO and Postgres.
+  stack:
+    needs: [backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: {suite: [integration, e2e]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.10.12"}
+      - run: scripts/test-stack.sh ${{ matrix.suite }}

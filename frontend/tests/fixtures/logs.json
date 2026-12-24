@@ -1,0 +1,223 @@
+[
+    {
+        "id": 54,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": null,
+        "level": "INFO",
+        "message": "Created branch reflow/run_1eedb9101ab14938 at a1fe354547bf.",
+        "fields": {},
+        "at": "2026-12-24T10:22:06.059909Z"
+    },
+    {
+        "id": 55,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": "run_1eedb9101ab14938_t0001",
+        "level": "INFO",
+        "message": "Rebuilding gold.daily_customer_revenue: 2026-10-01, 2026-10-05, 2026-10-20",
+        "fields": {
+            "model_id": "gold.daily_customer_revenue"
+        },
+        "at": "2026-12-24T10:22:06.070011Z"
+    },
+    {
+        "id": 56,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": "run_1eedb9101ab14938_t0001",
+        "level": "INFO",
+        "message": "Wrote 2765 rows in 3 file(s), 0.982s.",
+        "fields": {
+            "seconds": 0.982,
+            "model_id": "gold.daily_customer_revenue",
+            "snapshot_id": "8473514046405810342",
+            "rows_written": 2765,
+            "bytes_scanned": 85210,
+            "bytes_written": 34751,
+            "files_scanned": 7,
+            "files_written": 3,
+            "rows_replaced": 2765,
+            "bytes_replaced": 34752,
+            "files_replaced": 3
+        },
+        "at": "2026-12-24T10:22:07.061921Z"
+    },
+    {
+        "id": 57,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": "run_1eedb9101ab14938_t0002",
+        "level": "INFO",
+        "message": "Rebuilding gold.customer_revenue_30d: 2026-10-01 \u2192 2026-10-31",
+        "fields": {
+            "model_id": "gold.customer_revenue_30d"
+        },
+        "at": "2026-12-24T10:22:07.068009Z"
+    },
+    {
+        "id": 58,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": "run_1eedb9101ab14938_t0002",
+        "level": "INFO",
+        "message": "Wrote 154695 rows in 31 file(s), 1.898s.",
+        "fields": {
+            "seconds": 1.898,
+            "model_id": "gold.customer_revenue_30d",
+            "snapshot_id": "1321617128938705218",
+            "rows_written": 154695,
+            "bytes_scanned": 694982,
+            "bytes_written": 1897701,
+            "files_scanned": 60,
+            "files_written": 31,
+            "rows_replaced": 154695,
+            "bytes_replaced": 1897708,
+            "files_replaced": 31
+        },
+        "at": "2026-12-24T10:22:08.985958Z"
+    },
+    {
+        "id": 59,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": "run_1eedb9101ab14938_t0003",
+        "level": "INFO",
+        "message": "Rebuilding gold.customer_revenue_30d: 2026-11-01 \u2192 2026-11-18",
+        "fields": {
+            "model_id": "gold.customer_revenue_30d"
+        },
+        "at": "2026-12-24T10:22:08.993976Z"
+    },
+    {
+        "id": 60,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": "run_1eedb9101ab14938_t0003",
+        "level": "INFO",
+        "message": "Wrote 89771 rows in 18 file(s), 1.65s.",
+        "fields": {
+            "seconds": 1.65,
+            "model_id": "gold.customer_revenue_30d",
+            "snapshot_id": "252210796341684306",
+            "rows_written": 89771,
+            "bytes_scanned": 542677,
+            "bytes_written": 1102940,
+            "files_scanned": 47,
+            "files_written": 18,
+            "rows_replaced": 89771,
+            "bytes_replaced": 1102802,
+            "files_replaced": 18
+        },
+        "at": "2026-12-24T10:22:10.664050Z"
+    },
+    {
+        "id": 61,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": "run_1eedb9101ab14938_t0004",
+        "level": "INFO",
+        "message": "Rebuilding gold.monthly_region_revenue: 2026-10-01",
+        "fields": {
+            "model_id": "gold.monthly_region_revenue"
+        },
+        "at": "2026-12-24T10:22:10.675836Z"
+    },
+    {
+        "id": 62,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": "run_1eedb9101ab14938_t0004",
+        "level": "INFO",
+        "message": "Wrote 5 rows in 1 file(s), 0.675s.",
+        "fields": {
+            "seconds": 0.675,
+            "model_id": "gold.monthly_region_revenue",
+            "snapshot_id": "5566792221819843878",
+            "rows_written": 5,
+            "bytes_scanned": 358390,
+            "bytes_written": 2096,
+            "files_scanned": 31,
+            "files_written": 1,
+            "rows_replaced": 5,
+            "bytes_replaced": 2096,
+            "files_replaced": 1
+        },
+        "at": "2026-12-24T10:22:11.356945Z"
+    },
+    {
+        "id": 63,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": null,
+        "level": "INFO",
+        "message": "Checking gold.daily_customer_revenue.",
+        "fields": {
+            "model_id": "gold.daily_customer_revenue"
+        },
+        "at": "2026-12-24T10:22:11.509775Z"
+    },
+    {
+        "id": 64,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": null,
+        "level": "INFO",
+        "message": "Checking gold.customer_revenue_30d.",
+        "fields": {
+            "model_id": "gold.customer_revenue_30d"
+        },
+        "at": "2026-12-24T10:22:12.397660Z"
+    },
+    {
+        "id": 65,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": null,
+        "level": "INFO",
+        "message": "Checking gold.monthly_region_revenue.",
+        "fields": {
+            "model_id": "gold.monthly_region_revenue"
+        },
+        "at": "2026-12-24T10:22:14.774236Z"
+    },
+    {
+        "id": 66,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": null,
+        "level": "INFO",
+        "message": "Recomputing the full reference, without using the plan or any index.",
+        "fields": {},
+        "at": "2026-12-24T10:22:15.318649Z"
+    },
+    {
+        "id": 67,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": null,
+        "level": "INFO",
+        "message": "gold.daily_customer_revenue: 83966 candidate rows against 83966 reference rows, 0 partition(s) differ.",
+        "fields": {
+            "model_id": "gold.daily_customer_revenue"
+        },
+        "at": "2026-12-24T10:22:17.421810Z"
+    },
+    {
+        "id": 68,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": null,
+        "level": "INFO",
+        "message": "gold.customer_revenue_30d: 432352 candidate rows against 432352 reference rows, 0 partition(s) differ.",
+        "fields": {
+            "model_id": "gold.customer_revenue_30d"
+        },
+        "at": "2026-12-24T10:22:21.429758Z"
+    },
+    {
+        "id": 69,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": null,
+        "level": "INFO",
+        "message": "gold.monthly_region_revenue: 15 candidate rows against 15 reference rows, 0 partition(s) differ.",
+        "fields": {
+            "model_id": "gold.monthly_region_revenue"
+        },
+        "at": "2026-12-24T10:22:22.275608Z"
+    },
+    {
+        "id": 70,
+        "run_id": "run_1eedb9101ab14938",
+        "task_id": null,
+        "level": "INFO",
+        "message": "26 of 26 checks passed. Ready to publish.",
+        "fields": {},
+        "at": "2026-12-24T10:22:22.309591Z"
+    }
+]

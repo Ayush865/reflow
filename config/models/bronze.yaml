@@ -1,0 +1,21 @@
+version: 1
+models:
+  - model_id: bronze.orders_raw
+    description: Raw order events exactly as received, including duplicate and late deliveries.
+    layer: bronze
+    kind: source
+    output_table: lakehouse.bronze.orders_raw
+    partition_column: order_date
+    partition_type: date
+    primary_key: [source_event_id]
+    columns:
+      - {name: source_event_id, type: string}
+      - {name: order_id, type: string}
+      - {name: customer_id, type: string}
+      - {name: event_type, type: string}
+      - {name: amount, type: "decimal(12,2)"}
+      - {name: event_ts, type: timestamp}
+      - {name: ingested_at, type: timestamp}
+      # The order's business date, carried by every event. A refund that arrives a week later
+      # still lands in the partition of the order it refunds.
+      - {name: order_date, type: date}

@@ -1,0 +1,22 @@
+# Overlay for scripts/test-stack.sh: runs integration tests inside the worker image.
+services:
+  tests:
+    build: {context: ., dockerfile: docker/worker.Dockerfile, target: test}
+    image: reflow/worker-test:local
+    profiles: [tests]
+    environment:
+      REFLOW_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/reflow
+      REFLOW_S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      REFLOW_S3_SECRET_KEY: ${S3_SECRET_KEY}
+      REFLOW_LOG_LEVEL: WARNING
+      AWS_REGION: us-east-1
+      PYTEST_ADDOPTS: -p no:cacheprovider
+    volumes:
+      - ./backend/tests:/app/backend/tests:ro
+      - ./backend/src:/app/backend/src:ro
+      - ./demo:/app/demo:ro
+      - ./config:/app/config:ro
+    mem_limit: 4g
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      nessie: {condition: service_healthy}

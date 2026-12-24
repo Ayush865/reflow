@@ -1,0 +1,3 @@
+# Only the worker runs Spark. Keep in step with the Iceberg runtime in docker/worker.Dockerfile;
+# see docs/COMPATIBILITY.md.
+pyspark==4.1.4

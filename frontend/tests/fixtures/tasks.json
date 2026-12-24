@@ -1,0 +1,159 @@
+[
+    {
+        "task_id": "run_1eedb9101ab14938_t0001",
+        "run_id": "run_1eedb9101ab14938",
+        "seq": 1,
+        "model_id": "gold.daily_customer_revenue",
+        "partitions": {
+            "count": 3,
+            "grain": "date",
+            "ranges": [
+                [
+                    "2026-10-01",
+                    "2026-10-01"
+                ],
+                [
+                    "2026-10-05",
+                    "2026-10-05"
+                ],
+                [
+                    "2026-10-20",
+                    "2026-10-20"
+                ]
+            ]
+        },
+        "state": "SUCCEEDED",
+        "attempt": 1,
+        "commit_hash": "de5852a589b3a2325b5dc96ea449c52eae4ff24b24c2798c3f1dcc96b2221e5a",
+        "input_snapshots": {
+            "silver.orders": "6479092247780709790",
+            "silver.customers": "3511059883195152656"
+        },
+        "metrics": {
+            "seconds": 0.982,
+            "snapshot_id": "8473514046405810342",
+            "rows_written": 2765,
+            "bytes_scanned": 85210,
+            "bytes_written": 34751,
+            "files_scanned": 7,
+            "files_written": 3,
+            "rows_replaced": 2765,
+            "bytes_replaced": 34752,
+            "files_replaced": 3
+        },
+        "error": null,
+        "started_at": "2026-12-24T10:22:06.069040Z",
+        "finished_at": "2026-12-24T10:22:07.054842Z"
+    },
+    {
+        "task_id": "run_1eedb9101ab14938_t0002",
+        "run_id": "run_1eedb9101ab14938",
+        "seq": 2,
+        "model_id": "gold.customer_revenue_30d",
+        "partitions": {
+            "count": 31,
+            "grain": "date",
+            "ranges": [
+                [
+                    "2026-10-01",
+                    "2026-10-31"
+                ]
+            ]
+        },
+        "state": "SUCCEEDED",
+        "attempt": 1,
+        "commit_hash": "c7d07de13d488f72d51f52f332b9698d025186864444ab3cb25b174cefe0e569",
+        "input_snapshots": {
+            "gold.daily_customer_revenue": "8473514046405810342"
+        },
+        "metrics": {
+            "seconds": 1.898,
+            "snapshot_id": "1321617128938705218",
+            "rows_written": 154695,
+            "bytes_scanned": 694982,
+            "bytes_written": 1897701,
+            "files_scanned": 60,
+            "files_written": 31,
+            "rows_replaced": 154695,
+            "bytes_replaced": 1897708,
+            "files_replaced": 31
+        },
+        "error": null,
+        "started_at": "2026-12-24T10:22:07.067124Z",
+        "finished_at": "2026-12-24T10:22:08.975744Z"
+    },
+    {
+        "task_id": "run_1eedb9101ab14938_t0003",
+        "run_id": "run_1eedb9101ab14938",
+        "seq": 3,
+        "model_id": "gold.customer_revenue_30d",
+        "partitions": {
+            "count": 18,
+            "grain": "date",
+            "ranges": [
+                [
+                    "2026-11-01",
+                    "2026-11-18"
+                ]
+            ]
+        },
+        "state": "SUCCEEDED",
+        "attempt": 1,
+        "commit_hash": "6f5b45a827ac203fe94747939f625ec9cd703779b0402296c21030c3151e0248",
+        "input_snapshots": {
+            "gold.daily_customer_revenue": "8473514046405810342"
+        },
+        "metrics": {
+            "seconds": 1.65,
+            "snapshot_id": "252210796341684306",
+            "rows_written": 89771,
+            "bytes_scanned": 542677,
+            "bytes_written": 1102940,
+            "files_scanned": 47,
+            "files_written": 18,
+            "rows_replaced": 89771,
+            "bytes_replaced": 1102802,
+            "files_replaced": 18
+        },
+        "error": null,
+        "started_at": "2026-12-24T10:22:08.993070Z",
+        "finished_at": "2026-12-24T10:22:10.653954Z"
+    },
+    {
+        "task_id": "run_1eedb9101ab14938_t0004",
+        "run_id": "run_1eedb9101ab14938",
+        "seq": 4,
+        "model_id": "gold.monthly_region_revenue",
+        "partitions": {
+            "count": 1,
+            "grain": "month",
+            "ranges": [
+                [
+                    "2026-10-01",
+                    "2026-10-01"
+                ]
+            ]
+        },
+        "state": "SUCCEEDED",
+        "attempt": 1,
+        "commit_hash": "523a7e752c9b3011a47b9ea58d659aceb8f107621c81a4e5f92a04e1f07dfc4b",
+        "input_snapshots": {
+            "gold.daily_customer_revenue": "8473514046405810342"
+        },
+        "metrics": {
+            "seconds": 0.675,
+            "snapshot_id": "5566792221819843878",
+            "rows_written": 5,
+            "bytes_scanned": 358390,
+            "bytes_written": 2096,
+            "files_scanned": 31,
+            "files_written": 1,
+            "rows_replaced": 5,
+            "bytes_replaced": 2096,
+            "files_replaced": 1
+        },
+        "error": null,
+        "started_at": "2026-12-24T10:22:10.674756Z",
+        "finished_at": "2026-12-24T10:22:11.352709Z"
+    }
+]

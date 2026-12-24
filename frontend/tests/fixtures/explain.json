@@ -1,0 +1,65 @@
+{
+    "model_id": "gold.customer_revenue_30d",
+    "partition": "2026-10-25",
+    "selected": true,
+    "in_contract": true,
+    "summary": "2026-10-25 may be wrong, so the complete partition is rebuilt.",
+    "steps": [
+        {
+            "upstream": "silver.customers",
+            "downstream": "gold.daily_customer_revenue",
+            "contract_id": "customers_to_daily_revenue",
+            "contract_version": 1,
+            "rule_type": "KEY_FILTERED_JOIN_THEN_PARTITION",
+            "exact": true,
+            "from_partitions": {
+                "grain": "unpartitioned",
+                "count": 1,
+                "ranges": [
+                    [
+                        "*",
+                        "*"
+                    ]
+                ]
+            },
+            "to_partition": "2026-10-01, 2026-10-05, 2026-10-20",
+            "index_id": "idx_b321aaa9155d4478",
+            "index_snapshot_id": "6479092247780709790",
+            "keys": [
+                "customer_id=C101"
+            ],
+            "text": "Equi-join silver.customers.customer_id = silver.orders.customer_id: the index at snapshot 6479092247780709790 maps 1 changed key(s) to 2026-10-01, 2026-10-05, 2026-10-20 of silver.orders. Output D = input D: 2026-10-01, 2026-10-05, 2026-10-20"
+        },
+        {
+            "upstream": "gold.daily_customer_revenue",
+            "downstream": "gold.customer_revenue_30d",
+            "contract_id": "daily_revenue_to_30d",
+            "contract_version": 1,
+            "rule_type": "ROLLING_WINDOW",
+            "exact": true,
+            "from_partitions": {
+                "grain": "date",
+                "count": 3,
+                "ranges": [
+                    [
+                        "2026-10-01",
+                        "2026-10-01"
+                    ],
+                    [
+                        "2026-10-05",
+                        "2026-10-05"
+                    ],
+                    [
+                        "2026-10-20",
+                        "2026-10-20"
+                    ]
+                ]
+            },
+            "to_partition": "2026-10-25",
+            "index_id": null,
+            "index_snapshot_id": null,
+            "keys": [],
+            "text": "Output T reads inputs [T-29, T+0], so input D affects outputs [D-0, D+29]: 2026-10-01, 2026-10-05, 2026-10-20 \u21d2 2026-10-01 \u2192 2026-11-18"
+        }
+    ]
+}

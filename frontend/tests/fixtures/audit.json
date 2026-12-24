@@ -1,0 +1,70 @@
+{
+    "total": 61,
+    "items": [
+        {
+            "id": 61,
+            "at": "2026-12-24T10:22:23.042671Z",
+            "actor": "cli",
+            "event": "run.published",
+            "change_id": null,
+            "plan_id": "plan_132ec182f2ca43f5",
+            "run_id": "run_1eedb9101ab14938",
+            "data": {
+                "base": "a1fe354547bf62e57979b491fe24ad6d0271d363a387146957358c07f9ddbee8",
+                "previous": "READY_TO_PUBLISH",
+                "published": "523a7e752c9b3011a47b9ea58d659aceb8f107621c81a4e5f92a04e1f07dfc4b",
+                "recovered": false,
+                "warnings_acknowledged": false
+            }
+        },
+        {
+            "id": 60,
+            "at": "2026-12-24T10:22:22.294072Z",
+            "actor": "system",
+            "event": "run.ready_to_publish",
+            "change_id": null,
+            "plan_id": "plan_132ec182f2ca43f5",
+            "run_id": "run_1eedb9101ab14938",
+            "data": {
+                "previous": "VALIDATING",
+                "candidate": "523a7e752c9b3011a47b9ea58d659aceb8f107621c81a4e5f92a04e1f07dfc4b"
+            }
+        },
+        {
+            "id": 59,
+            "at": "2026-12-24T10:22:11.366787Z",
+            "actor": "system",
+            "event": "run.validating",
+            "change_id": null,
+            "plan_id": "plan_132ec182f2ca43f5",
+            "run_id": "run_1eedb9101ab14938",
+            "data": {
+                "previous": "RUNNING"
+            }
+        },
+        {
+            "id": 58,
+            "at": "2026-12-24T10:22:05.963429Z",
+            "actor": "system",
+            "event": "run.running",
+            "change_id": null,
+            "plan_id": "plan_132ec182f2ca43f5",
+            "run_id": "run_1eedb9101ab14938",
+            "data": {
+                "previous": "QUEUED"
+            }
+        },
+        {
+            "id": 57,
+            "at": "2026-12-24T10:22:05.050042Z",
+            "actor": "system",
+            "event": "run.queued",
+            "change_id": null,
+            "plan_id": "plan_132ec182f2ca43f5",
+            "run_id": "run_1eedb9101ab14938",
+            "data": {
+                "previous": "APPROVED"
+            }
+        }
+    ]
+}

@@ -1,0 +1,18 @@
+# Assumptions behind duration estimates. They are labelled `configured` everywhere they appear
+# and are scaled by measured runs as soon as Reflow has some. See docs/COST_MODEL.md.
+version: 1
+name: laptop
+read_throughput_bytes_per_second: 50000000
+write_throughput_bytes_per_second: 10000000
+startup_seconds_per_task: 1.0
+seconds_per_file: 0.01
+seconds_per_partition: 0.05
+parallelism: 4
+# A wider rewrite must be at least this much cheaper before it replaces a narrower one.
+safety_margin: 0.2
+max_partitions_per_task: 31
+# Scattered partitions share one overwrite, up to this many separate runs of dates.
+max_ranges_per_task: 10
+# Set a rate to see a compute-cost figure. While empty, no money figure is shown.
+hourly_rate: null
+currency: USD
